@@ -52,7 +52,9 @@ This downloads the image for your computer's architecture. The Compose file spec
 
 ### 3. Reproduce the analysis
 
-From the repository root, run the following command to execute the Quarto report inside the container:
+From the repository root, run the following commands in order to
+download and prepare the data, generate the analysis results, and
+render the report inside the Docker container.
 
 #### 3.1 Download the raw data
 
@@ -87,13 +89,45 @@ This command writes two files.
   and model fitting.
 - `data/processed/permits_test.csv` is the input for final model evaluation.
 
+#### 3.3 Generate exploratory figures and tables
+
+Run exploratory analysis on the training data only. This saves figures
+to `results/figures/` and tables to `results/tables/`.
+
+```bash
+docker compose run --rm analysis-env \
+  uv run --locked python scripts/exploratory_analysis.py \
+  --input-file data/processed/permits_train.csv \
+  --output-dir results \
+  --seed 42
+```
+#### 3.4 Train and evaluate the models
+
+Run model training and cross-validation using the training data, then
+evaluate on the held-out test data. This saves model figures to
+`results/figures/` and evaluation tables to `results/tables/`.
+
+```bash
+docker compose run --rm analysis-env \
+  uv run --locked python scripts/train_evaluate.py \
+  --train-file data/processed/permits_train.csv \
+  --test-file data/processed/permits_test.csv \
+  --output-dir results \
+  --seed 42
+```
+#### 3.5 Render the report
+
+After running all four scripts above, render the report using their
+saved figures and tables.
+
 ```bash
 docker compose run --rm analysis-env uv run --locked quarto render analysis/permit-processing-time-prediction.qmd --to html
 ```
 
-The command runs the report's Python code, including data preparation, exploratory analysis, model evaluation, and creation of figures and tables. It writes the rendered report to `analysis/permit-processing-time-prediction.html` and refreshes `data/processed/model_input.csv`. The project files are mounted into the container at `/workspace`, so the output appears in your local repository too.
-
-When the included `data/raw/raw_data.csv` is present, the report uses that snapshot to reproduce the published results. If the file is absent, the code attempts to download the latest data from the City of Vancouver's open-data portal; an internet connection is then required and results may differ because the source changes over time.
+This writes the rendered report to
+`analysis/permit-processing-time-prediction.html`. The project folder
+is mounted into the container, so the HTML file also appears in your
+local repository. Open it in a web browser to view the report.
 
 The `--rm` option removes the temporary analysis container when rendering finishes, so there is no running container to stop. If you started the persistent container separately with `docker compose up -d`, stop it with `docker compose down` when finished.
 
@@ -105,7 +139,12 @@ If you want to change the analysis, add dependencies, work in Positron over SSH,
 
 The image installs Python packages from [`pyproject.toml`](pyproject.toml) with exact versions recorded in [`uv.lock`](uv.lock), alongside the project Python version in [`.python-version`](.python-version). [`Dockerfile`](Dockerfile) defines the image and [`docker-compose.yml`](docker-compose.yml) identifies the published image and mounts the working directory.
 
-The raw dataset snapshot is stored at `data/raw/raw_data.csv`, while the selected modeling dataset is written to `data/processed/model_input.csv`. The source and rendered reports live in `analysis/`. The published website uses the copy at `docs/index.html`.
+The raw dataset snapshot is stored at `data/raw/raw_data.csv`.
+The cleaning script writes `data/processed/permits_train.csv` and
+`data/processed/permits_test.csv`. The analysis scripts save figures
+in `results/figures/` and tables in `results/tables/`. The report source
+and rendered HTML are in `analysis/`. The published website uses
+`docs/index.html`.
 
 ## Limitations
 
