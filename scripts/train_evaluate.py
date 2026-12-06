@@ -33,21 +33,32 @@ def read_partition(path: Path, name: str) -> pd.DataFrame:
     """Read an already-cleaned partition and check the modeling columns."""
     try:
         data = pd.read_csv(path)
-    except (OSError, UnicodeError, pd.errors.ParserError, pd.errors.EmptyDataError) as exc:
+    except (
+        OSError,
+        UnicodeError,
+        pd.errors.ParserError,
+        pd.errors.EmptyDataError,
+    ) as exc:
         raise click.ClickException(f"Could not read {name} CSV: {exc}") from exc
 
     if data.empty:
         raise click.ClickException(f"{name.capitalize()} CSV is empty.")
     missing = REQUIRED.difference(data.columns)
     if missing:
-        raise click.ClickException(f"{name.capitalize()} CSV lacks columns: {sorted(missing)}")
+        raise click.ClickException(
+            f"{name.capitalize()} CSV lacks columns: {sorted(missing)}"
+        )
 
     for column in [*NUMERIC, TARGET]:
         data[column] = pd.to_numeric(data[column], errors="coerce")
         if data[column].isna().any() or not np.isfinite(data[column]).all():
-            raise click.ClickException(f"{name.capitalize()} {column} must be numeric and finite.")
+            raise click.ClickException(
+                f"{name.capitalize()} {column} must be numeric and finite."
+            )
         if (data[column] < 0).any():
-            raise click.ClickException(f"{name.capitalize()} {column} must be nonnegative.")
+            raise click.ClickException(
+                f"{name.capitalize()} {column} must be nonnegative."
+            )
     return data
 
 
@@ -63,7 +74,10 @@ def build_models() -> dict[str, object]:
     categorical_pipeline = Pipeline(
         [
             ("imputer", SimpleImputer(strategy="constant", fill_value="Unknown")),
-            ("onehot", OneHotEncoder(handle_unknown="infrequent_if_exist", max_categories=15)),
+            (
+                "onehot",
+                OneHotEncoder(handle_unknown="infrequent_if_exist", max_categories=15),
+            ),
         ]
     )
     preprocessor = ColumnTransformer(
@@ -118,7 +132,9 @@ def main(train_file: Path, test_file: Path, output_dir: Path, seed: int) -> None
     train = read_partition(train_file, "training")
     test = read_partition(test_file, "test")
     if len(train) < 5:
-        raise click.ClickException("At least five training rows are required for 5-fold CV.")
+        raise click.ClickException(
+            "At least five training rows are required for 5-fold CV."
+        )
     if len(test) < 2:
         raise click.ClickException("At least two test rows are required for test R².")
 
@@ -127,7 +143,11 @@ def main(train_file: Path, test_file: Path, output_dir: Path, seed: int) -> None
     models = build_models()
 
     # Pipeline is refitted in every CV training fold; no test data are used.
-    scoring = {"MAE": "neg_mean_absolute_error", "RMSE": "neg_root_mean_squared_error", "R2": "r2"}
+    scoring = {
+        "MAE": "neg_mean_absolute_error",
+        "RMSE": "neg_root_mean_squared_error",
+        "R2": "r2",
+    }
     cv_rows = []
     for name, model in models.items():
         scores = cross_validate(model, x_train, y_train, cv=5, scoring=scoring)
@@ -210,7 +230,9 @@ def main(train_file: Path, test_file: Path, output_dir: Path, seed: int) -> None
     fig.savefig(fig_dir / "actual_vs_predicted.png", dpi=150, bbox_inches="tight")
     plt.close(fig)
 
-    click.echo(f"Training observations: {len(train):,}; test observations: {len(test):,}")
+    click.echo(
+        f"Training observations: {len(train):,}; test observations: {len(test):,}"
+    )
     click.echo("Five-fold training cross-validation:")
     click.echo(cv_results.round(3).to_string(index=False))
     click.echo("Held-out test evaluation:")

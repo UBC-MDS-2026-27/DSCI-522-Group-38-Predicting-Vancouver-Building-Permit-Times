@@ -38,7 +38,12 @@ def main(input_file: Path, output_dir: Path, seed: int) -> None:
     """Summarize and visualize building permit training records only."""
     try:
         train = pd.read_csv(input_file)
-    except (OSError, UnicodeError, pd.errors.ParserError, pd.errors.EmptyDataError) as exc:
+    except (
+        OSError,
+        UnicodeError,
+        pd.errors.ParserError,
+        pd.errors.EmptyDataError,
+    ) as exc:
         raise click.ClickException(f"Could not read training CSV: {exc}") from exc
 
     missing = REQUIRED_COLUMNS.difference(train.columns)
@@ -50,7 +55,9 @@ def main(input_file: Path, output_dir: Path, seed: int) -> None:
     train[TARGET] = pd.to_numeric(train[TARGET], errors="coerce")
     train["ProjectValue"] = pd.to_numeric(train["ProjectValue"], errors="coerce")
     if train[TARGET].isna().any() or train["ProjectValue"].isna().any():
-        raise click.ClickException("Target and project value must be numeric and nonmissing.")
+        raise click.ClickException(
+            "Target and project value must be numeric and nonmissing."
+        )
     if (train[TARGET] < 0).any() or (train["ProjectValue"] < 0).any():
         raise click.ClickException("Target and project value must be nonnegative.")
 
@@ -86,8 +93,16 @@ def main(input_file: Path, output_dir: Path, seed: int) -> None:
         ylabel="Number of Permits",
     )
     for ax in axes:
-        ax.axvline(days.median(), color="darkorange", linestyle="--", linewidth=2, label="Median")
-        ax.axvline(days.mean(), color="darkred", linestyle="--", linewidth=2, label="Mean")
+        ax.axvline(
+            days.median(),
+            color="darkorange",
+            linestyle="--",
+            linewidth=2,
+            label="Median",
+        )
+        ax.axvline(
+            days.mean(), color="darkred", linestyle="--", linewidth=2, label="Mean"
+        )
         ax.legend()
     fig.suptitle("Distribution of Building Permit Processing Times")
     fig.tight_layout()
@@ -97,7 +112,9 @@ def main(input_file: Path, output_dir: Path, seed: int) -> None:
     # Original boxplot, excluding null work-type labels (groupby does this too).
     order = train.groupby("TypeOfWork")[TARGET].median().sort_values().index
     if len(order):
-        values = [train.loc[train["TypeOfWork"].eq(category), TARGET] for category in order]
+        values = [
+            train.loc[train["TypeOfWork"].eq(category), TARGET] for category in order
+        ]
         fig, ax = plt.subplots(figsize=(11, 6))
         ax.boxplot(
             values,
@@ -116,11 +133,19 @@ def main(input_file: Path, output_dir: Path, seed: int) -> None:
         fig.savefig(fig_dir / "worktype_boxplot.png", dpi=150, bbox_inches="tight")
         plt.close(fig)
     else:
-        raise click.ClickException("Cannot plot work types: no nonmissing work-type labels.")
+        raise click.ClickException(
+            "Cannot plot work types: no nonmissing work-type labels."
+        )
 
     sample = train.sample(n=min(5000, len(train)), random_state=seed)
     fig, ax = plt.subplots(figsize=(9, 5))
-    ax.scatter(np.log1p(sample["ProjectValue"]), sample[TARGET], alpha=0.20, s=12, color="steelblue")
+    ax.scatter(
+        np.log1p(sample["ProjectValue"]),
+        sample[TARGET],
+        alpha=0.20,
+        s=12,
+        color="steelblue",
+    )
     ax.set(
         xlabel="log(1 + project value)",
         ylabel="Permit processing time (days)",
@@ -131,9 +156,9 @@ def main(input_file: Path, output_dir: Path, seed: int) -> None:
     plt.close(fig)
 
     correlation = train[["ProjectValue", TARGET]].corr(method="spearman").iloc[0, 1]
-    pd.DataFrame({"Statistic": ["Spearman rank correlation"], "Value": [round(correlation, 3)]}).to_csv(
-        table_dir / "project_value_correlation.csv", index=False
-    )
+    pd.DataFrame(
+        {"Statistic": ["Spearman rank correlation"], "Value": [round(correlation, 3)]}
+    ).to_csv(table_dir / "project_value_correlation.csv", index=False)
 
     click.echo(f"Training observations: {len(train):,}")
     click.echo(f"Saved EDA figures to {fig_dir}")
