@@ -21,9 +21,10 @@ from sklearn.model_selection import cross_validate
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
 
-# Allow execution with `python scripts/train_evaluate.py` from the repository root.
+# Allow this script to import functions from the project's src folder.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src.calculate_regression_metrics import calculate_regression_metrics
+from src.prediction_diagnostics import prediction_diagnostics
 
 TARGET = "PermitElapsedDays"
 NUMERIC = ["ProjectValue"]
@@ -184,19 +185,7 @@ def main(train_file: Path, test_file: Path, output_dir: Path, seed: int) -> None
 
     pred = predictions["Linear regression"]
     residuals = np.asarray(y_test) - pred
-    summary = pd.Series(
-        {
-            "Test observations": len(y_test),
-            "Underpredicted observations": int((residuals > 0).sum()),
-            "Overpredicted observations": int((residuals < 0).sum()),
-            "Median absolute error (days)": float(np.median(np.abs(residuals))),
-            "Median residual (days)": float(np.median(residuals)),
-            "Mean residual (days)": float(np.mean(residuals)),
-            "Negative predictions": int((pred < 0).sum()),
-            "Minimum predicted time (days)": float(np.min(pred)),
-            "Maximum predicted time (days)": float(np.max(pred)),
-        }
-    )
+    summary = prediction_diagnostics(y_test, pred)
 
     fig_dir = output_dir / "figures"
     table_dir = output_dir / "tables"
