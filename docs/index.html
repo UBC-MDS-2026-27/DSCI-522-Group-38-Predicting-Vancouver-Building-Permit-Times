@@ -29,41 +29,25 @@ width: 0.8em;
 margin: 0 0.8em 0.2em -1em;  vertical-align: middle;
 }
 
-html { -webkit-text-size-adjust: 100%; }
-pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
-pre > code.sourceCode > span:empty { height: 1.2em; }
-.sourceCode { overflow: visible; }
-code.sourceCode > span { color: inherit; text-decoration: inherit; }
-div.sourceCode { margin: 1em 0; }
-pre.sourceCode { margin: 0; }
-@media screen {
-div.sourceCode { overflow: auto; }
+div.csl-bib-body { }
+div.csl-entry {
+clear: both;
 }
-@media print {
-pre > code.sourceCode { white-space: pre-wrap; }
-pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+.hanging-indent div.csl-entry {
+margin-left:2em;
+text-indent:-2em;
 }
-pre.numberSource code
-{ counter-reset: source-line 0; }
-pre.numberSource code > span
-{ position: relative; left: -4em; counter-increment: source-line; }
-pre.numberSource code > span > a:first-child::before
-{ content: counter(source-line);
-position: relative; left: -1em; text-align: right; vertical-align: baseline;
-border: none; display: inline-block;
--webkit-touch-callout: none; -webkit-user-select: none;
--khtml-user-select: none; -moz-user-select: none;
--ms-user-select: none; user-select: none;
-padding: 0 4px; width: 4em;
+div.csl-left-margin {
+min-width:2em;
+float:left;
 }
-pre.numberSource { margin-left: 3em; padding-left: 4px; }
-div.sourceCode
-{ }
-@media screen {
-pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+div.csl-right-inline {
+margin-left:2em;
+padding-left:1em;
 }
-</style>
+div.csl-indent {
+margin-left: 2em;
+}</style>
 
 
 <script>/*! jQuery v3.5.1 | (c) JS Foundation and other contributors | jquery.org/license */
@@ -2290,40 +2274,24 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
 </section>
 <section id="introduction" class="level2">
 <h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
-<p>Waiting for a building permit can affect construction scheduling, budgets, and public expectations. This report asks: <strong>How accurately can elapsed issuance time be estimated from permit characteristics that may be available at or near the creation of a permit number?</strong> Our outcome is <strong>permit elapsed days</strong>, the calendar-day difference between permit-number creation and first issuance. The City of Vancouver’s Issued Building Permits open dataset provides one record per listed issued permit, along with project value, work type, permit category, property use, geographic area, and issuance-related dates [1].</p>
+<p>Waiting for a building permit can affect construction scheduling, budgets, and public expectations. This report asks: <strong>How accurately can elapsed issuance time be estimated from permit characteristics that may be available at or near the creation of a permit number?</strong> Our outcome is <strong>permit elapsed days</strong>, the calendar-day difference between permit-number creation and first issuance. The City of Vancouver’s Issued Building Permits open dataset provides one record per listed issued permit, along with project value, work type, permit category, property use, geographic area, and issuance-related dates <span class="citation" data-cites="vancouver-permits">(<a href="#ref-vancouver-permits" role="doc-biblioref">City of Vancouver, n.d.</a>)</span>.</p>
 <p>To avoid explicit future information, we exclude <strong>issue year</strong> and issue date from our predictors. We use project value, type of work, permit category, property use, and geographic local area. Whether every retained field is finalized at the moment of application requires separate domain verification; thus the results should not be interpreted as a deployed application-time predictor.</p>
 </section>
 <section id="methods" class="level2">
 <h2 class="anchored" data-anchor-id="methods">Methods</h2>
 <section id="data-source-and-snapshot" class="level3">
 <h3 class="anchored" data-anchor-id="data-source-and-snapshot">Data source and snapshot</h3>
-<p>The analysis uses the City of Vancouver’s open data [1]. We download the dataset using the <code>script scripts/download_data.py</code>, which retrieves the CSV file from the public portal and saves it to <code>data/raw/</code>. The script checks whether a local copy already exists and downloads the dataset only if the <strong>local snapshot is missing</strong>. This helps preserve a consistent data snapshot and makes the analysis reproducible. Since the City of Vancouver periodically updates the online dataset, downloading a new copy may change the number of observations and the results of the analysis. The analysis therefore uses the group’s checked-in snapshot when available. To run the download script, use the instructions in the README from the repository root.</p>
-<div id="setup" class="cell" data-execution_count="1">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># Locate the project root when rendering from the analysis folder.</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>ROOT <span class="op">=</span> Path.cwd().resolve()</span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> ROOT.name <span class="op">==</span> <span class="st">&quot;analysis&quot;</span>:</span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    ROOT <span class="op">=</span> ROOT.parent</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
+<p>The analysis uses the City of Vancouver’s open data <span class="citation" data-cites="vancouver-permits">(<a href="#ref-vancouver-permits" role="doc-biblioref">City of Vancouver, n.d.</a>)</span>. We download the dataset using the <code>script scripts/download_data.py</code>, which retrieves the CSV file from the public portal and saves it to <code>data/raw/</code>. The script checks whether a local copy already exists and downloads the dataset only if the <strong>local snapshot is missing</strong>. This helps preserve a consistent data snapshot and makes the analysis reproducible. Since the City of Vancouver periodically updates the online dataset, downloading a new copy may change the number of observations and the results of the analysis. The analysis therefore uses the group’s checked-in snapshot when available. To run the download script, use the instructions in the README from the repository root.</p>
 </section>
 <section id="data-preparation-and-traintest-separation" class="level3">
 <h3 class="anchored" data-anchor-id="data-preparation-and-traintest-separation">Data preparation and train/test separation</h3>
-<p>The <code>scripts/validate_split_data.py</code> script validates and prepares the raw snapshot, retains the response and five predictors, and saves an 80/20 train/test split using seed 42. The resulting files, <code>data/processed/permits_train.csv</code> and <code>data/processed/permits_test.csv</code>, supply the EDA and modelling scripts. Identifier fields and post-issuance variables are excluded from the model inputs. Exploratory analysis and five-fold cross-validation use training data only, with imputation and encoding fitted within each training fold to prevent information leakage [2].</p>
+<p>The <code>scripts/validate_split_data.py</code> script validates and prepares the raw snapshot, retains the response and five predictors, and saves an 80/20 train/test split using seed 42. The resulting files, <code>data/processed/permits_train.csv</code> and <code>data/processed/permits_test.csv</code>, supply the EDA and modelling scripts. Identifier fields and post-issuance variables are excluded from the model inputs. Exploratory analysis and five-fold cross-validation use training data only, with imputation and encoding fitted within each training fold to prevent information leakage <span class="citation" data-cites="sklearn-pitfalls">(<a href="#ref-sklearn-pitfalls" role="doc-biblioref"><span class="nocase">scikit-learn developers</span>, n.d.-a</a>)</span>.</p>
 </section>
 <section id="exploratory-data-analysis-training-data-only" class="level3">
 <h3 class="anchored" data-anchor-id="exploratory-data-analysis-training-data-only">Exploratory data analysis (training data only)</h3>
 <p>We examine the distribution of elapsed time, differences among work types, and the relationship between project value and elapsed time. The scatterplot displays a fixed random sample to reduce overplotting. EDA is deliberately confined to the training partition.</p>
 <!-- EDA tables and figures are generated by scripts/exploratory_analysis.py and loaded here from results/. -->
 <div class="cell" data-execution_count="2">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>pd.read_csv(ROOT <span class="op">/</span> <span class="st">&quot;results&quot;</span> <span class="op">/</span> <span class="st">&quot;tables&quot;</span> <span class="op">/</span> <span class="st">&quot;duration_summary.csv&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
 <div id="tbl-duration-summary" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="2">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-duration-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -2414,16 +2382,18 @@ Figure 3: Project value versus elapsed processing time for up to 5,000 training
 </figcaption>
 </figure>
 </div>
-<div id="cell-project-value-correlation" class="cell" data-execution_count="3">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>pd.read_csv(ROOT <span class="op">/</span> <span class="st">&quot;results&quot;</span> <span class="op">/</span> <span class="st">&quot;tables&quot;</span> <span class="op">/</span> <span class="st">&quot;project_value_correlation.csv&quot;</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div id="project-value-correlation" class="cell-output cell-output-display" data-execution_count="3">
+<div class="cell" data-execution_count="3">
+<div id="tbl-project-value-correlation" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="3">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-project-value-correlation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table 2: Spearman rank correlation between project value and permit processing time in the training data.
+</figcaption>
+<div aria-describedby="tbl-project-value-correlation-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output cell-output-display" data-execution_count="3">
 <div>
 
 
-<table class="dataframe caption-top table table-sm table-striped small" data-border="1">
+<table class="dataframe cell caption-top table table-sm table-striped small" data-border="1">
 <thead>
 <tr class="header">
 <th data-quarto-table-cell-role="th"></th>
@@ -2443,25 +2413,23 @@ Figure 3: Project value versus elapsed processing time for up to 5,000 training
 </div>
 </div>
 </div>
+</figure>
+</div>
+</div>
 </section>
 <section id="models-and-evaluation-criteria" class="level3">
 <h3 class="anchored" data-anchor-id="models-and-evaluation-criteria">Models and evaluation criteria</h3>
-<p>The baseline is a dummy regressor that always predicts the training-fold mean. We compare it with ordinary least-squares linear regression [3]. Numeric project values receive median imputation, log(1+x) transformation, and standardization. Categorical variables receive a constant missing-value imputation and one-hot encoding; categories beyond a maximum of 15 per feature are grouped into an infrequent category <strong>using only the fitting fold</strong>. The pipeline is fitted from scratch within each cross-validation fold, avoiding information leakage [2].</p>
-<p>We use <strong>mean absolute error (MAE)</strong> for average absolute error in days, <strong>root mean squared error (RMSE)</strong> to emphasize very large errors, and <strong>R²</strong> to compare explained variation with a constant baseline [4]. Lower MAE and RMSE are better; higher R² is better.</p>
+<p>The baseline is a dummy regressor that always predicts the training-fold mean <span class="citation" data-cites="sklearn-dummyregressor">(<a href="#ref-sklearn-dummyregressor" role="doc-biblioref"><span class="nocase">scikit-learn developers</span>, n.d.-b</a>)</span>. We compare it with ordinary least-squares linear regression <span class="citation" data-cites="sklearn-linear-regression">(<a href="#ref-sklearn-linear-regression" role="doc-biblioref"><span class="nocase">scikit-learn developers</span>, n.d.-c</a>)</span>. Numeric project values receive median imputation, log(1+x) transformation, and standardization. Categorical variables receive a constant missing-value imputation and one-hot encoding. The encoder produces at most 15 output columns per input feature, including an infrequent-category column when needed, with categories learned <strong>using only the fitting fold</strong> <span class="citation" data-cites="sklearn-onehotencoder">(<a href="#ref-sklearn-onehotencoder" role="doc-biblioref"><span class="nocase">scikit-learn developers</span>, n.d.-d</a>)</span>. The pipeline is fitted from scratch within each cross-validation fold, avoiding information leakage <span class="citation" data-cites="sklearn-pitfalls">(<a href="#ref-sklearn-pitfalls" role="doc-biblioref"><span class="nocase">scikit-learn developers</span>, n.d.-a</a>)</span>.</p>
+<p>We use <strong>mean absolute error (MAE)</strong> for average absolute error in days, <strong>root mean squared error (RMSE)</strong> to emphasize very large errors, and <strong>R²</strong> to compare explained variation with a constant baseline <span class="citation" data-cites="sklearn-regression-metrics">(<a href="#ref-sklearn-regression-metrics" role="doc-biblioref"><span class="nocase">scikit-learn developers</span>, n.d.-e</a>)</span>. Lower MAE and RMSE are better; higher R² is better.</p>
 </section>
 </section>
 <section id="results" class="level2">
 <h2 class="anchored" data-anchor-id="results">Results</h2>
 <div class="cell" data-execution_count="4">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>cv_results <span class="op">=</span> pd.read_csv(ROOT <span class="op">/</span> <span class="st">&quot;results&quot;</span> <span class="op">/</span> <span class="st">&quot;tables&quot;</span> <span class="op">/</span> <span class="st">&quot;cv_results.csv&quot;</span>)</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>cv_results.set_index(<span class="st">&quot;Model&quot;</span>).<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
 <div id="tbl-cv" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="4">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-cv-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 2: Five-fold cross-validation results calculated using training data only.
+Table 3: Five-fold cross-validation results calculated using training data only.
 </figcaption>
 <div aria-describedby="tbl-cv-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output cell-output-display" data-execution_count="4">
@@ -2507,17 +2475,10 @@ Table 2: Five-fold cross-validation results calculated using training data only
 </div>
 <p>After selecting the pre-specified linear regression for comparison with the baseline, we fit each model on the full training partition and assess it <strong>once</strong> on the held-out test observations. These test outcomes are descriptive final evaluation, not inputs for further model tuning.</p>
 <div class="cell" data-execution_count="5">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>test_results <span class="op">=</span> pd.read_csv(</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    ROOT <span class="op">/</span> <span class="st">&quot;results&quot;</span> <span class="op">/</span> <span class="st">&quot;tables&quot;</span> <span class="op">/</span> <span class="st">&quot;test_results.csv&quot;</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>test_results.set_index(<span class="st">&quot;Model&quot;</span>).<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
 <div id="tbl-test" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="5">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-test-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 3: Final performance on the held-out test set. MAE and RMSE are in days.
+Table 4: Final performance on the held-out test set. MAE and RMSE are in days.
 </figcaption>
 <div aria-describedby="tbl-test-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output cell-output-display" data-execution_count="5">
@@ -2561,8 +2522,7 @@ Table 3: Final performance on the held-out test set. MAE and RMSE are in days.
 </figure>
 </div>
 </div>
-<p>Table 3 shows that the linear regression model achieved a test-set MAE of 70.76 days, RMSE of 120.75 days, and R² of 0.324. Compared with the dummy baseline, MAE decreased by approximately 31.0% and RMSE by 17.8%. These improvements suggest that recorded permit characteristics contain useful predictive information, although substantial uncertainty remains when predicting individual processing times.</p>
-<p>The following residual diagnostics make the limitations of point prediction visible. A residual is <em>actual days minus predicted days</em>: positive values indicate underprediction, and negative values indicate overprediction.</p>
+<p><a href="#tbl-test" class="quarto-xref">Table 4</a> shows that the linear regression model achieved a test-set MAE of 70.76 days, RMSE of 120.75 days, and R² of 0.324. Compared with the dummy baseline, MAE decreased by approximately 31.0% and RMSE by 17.8%. These improvements suggest that recorded permit characteristics contain useful predictive information, although substantial uncertainty remains when predicting individual processing times. The following residual diagnostics make the limitations of point prediction visible. A residual is <em>actual days minus predicted days</em>: positive values indicate underprediction, and negative values indicate overprediction.</p>
 <div id="fig-residuals" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-residuals-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -2584,17 +2544,10 @@ Figure 5: Actual versus predicted elapsed days for held-out test records. The d
 </figure>
 </div>
 <div class="cell" data-execution_count="6">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>diagnostics <span class="op">=</span> pd.read_csv(</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    ROOT <span class="op">/</span> <span class="st">&quot;results&quot;</span> <span class="op">/</span> <span class="st">&quot;tables&quot;</span> <span class="op">/</span> <span class="st">&quot;prediction_diagnostics.csv&quot;</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>diagnostics.set_index(<span class="st">&quot;Statistic&quot;</span>).<span class="bu">round</span>(<span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
 <div id="tbl-diagnostics" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="6">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-diagnostics-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 4: Summary of held-out test prediction diagnostics.
+Table 5: Summary of held-out test prediction diagnostics.
 </figcaption>
 <div aria-describedby="tbl-diagnostics-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output cell-output-display" data-execution_count="6">
@@ -2658,24 +2611,35 @@ Table 4: Summary of held-out test prediction diagnostics.
 </figure>
 </div>
 </div>
-<p>The prediction diagnostics in Table 4 show that the linear regression model overpredicted processing times for 6,887 observations (65.3%) and underpredicted them for 3,658 observations (34.7%). The median absolute error was 41.97 days, compared with a mean absolute error of 70.76 days, indicating that larger prediction errors increased the average absolute error. The median residual was −19.60 days, whereas the mean residual was approximately −0.84 days, suggesting an asymmetric error distribution. Additionally, the model generated four negative processing-time predictions, highlighting a limitation of unconstrained linear regression.</p>
+<p>The prediction diagnostics in <a href="#tbl-diagnostics" class="quarto-xref">Table 5</a> show that the linear regression model overpredicted processing times for 6,887 observations (65.3%) and underpredicted them for 3,658 observations (34.7%). The median absolute error was 41.97 days, compared with a mean absolute error of 70.76 days, indicating that larger prediction errors increased the average absolute error. The median residual was -19.60 days, whereas the mean residual was approximately -0.84 days, suggesting an asymmetric error distribution. Additionally, the model generated 4 negative processing-time predictions, highlighting a limitation of unconstrained linear regression.</p>
 </section>
 <section id="discussion" class="level2">
 <h2 class="anchored" data-anchor-id="discussion">Discussion</h2>
-<p>The analysis suggests that basic recorded permit attributes can provide useful, but incomplete, information about elapsed issuance time. The work-type comparisons in Figure 2 and the association between project value and duration in Figure 3 help motivate this model; neither establishes causal effects. Figures 4 and 5 show that the model compresses very long observed durations into a narrower range of predictions, consistent with underestimating exceptional delays.</p>
+<p>The analysis suggests that basic recorded permit attributes can provide useful, but incomplete, information about elapsed issuance time. The work-type comparisons in <a href="#fig-worktype-box" class="quarto-xref">Figure 2</a> and the association between project value and duration in <a href="#fig-value-scatter" class="quarto-xref">Figure 3</a> help motivate this model; neither establishes causal effects. <a href="#fig-residuals" class="quarto-xref">Figure 4</a> and <a href="#fig-actual-pred" class="quarto-xref">Figure 5</a> show that the model compresses very long observed durations into a narrower range of predictions, consistent with underestimating exceptional delays.</p>
 <p>This study has important limitations. First, the source includes permits that <strong>were issued</strong>, rather than a representative sample of all submitted or pending permit requests; outcomes for unresolved applications are not represented. Second, not all fields can be verified as recorded at application time. Third, random splitting tests predictions for similarly sampled historical records, not necessarily generalization to future years or changing permitting procedures. Fourth, the model excludes potentially relevant factors such as application completeness, review complexity and office workload. Future work could examine application-time feature availability, out-of-time validation and alternative regression methods within a new training/validation design. We do not use these final test results for further model selection.</p>
 </section>
 <section id="references" class="level2">
 <h2 class="anchored" data-anchor-id="references">References</h2>
-<ol type="1">
-<li><p>City of Vancouver. <em>Issued building permits</em>. City of Vancouver Open Data Portal. <a href="https://opendata.vancouver.ca/explore/dataset/issued-building-permits/">Dataset and data dictionary</a>.</p></li>
-<li><p>scikit-learn developers. <em>Common pitfalls and recommended practices</em>. <a href="https://scikit-learn.org/stable/common_pitfalls.html">Documentation</a>.</p></li>
-<li><p>scikit-learn developers. <em>LinearRegression</em>. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LinearRegression.html">Documentation</a>.</p></li>
-<li><p>scikit-learn developers. <em>Regression metrics</em>. <a href="https://scikit-learn.org/stable/modules/model_evaluation.html#regression-metrics">Documentation</a>.</p></li>
-<li><p>scikit-learn developers. <em>OneHotEncoder</em>. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.OneHotEncoder.html">Documentation</a>.</p></li>
-<li><p>scikit-learn developers. <em>DummyRegressor</em>. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.dummy.DummyRegressor.html">Documentation</a>.</p></li>
-<li><p>MondayPermits. <em>Vancouver building permits issued this week</em>. <a href="https://mondaypermits.ca/vancouver-building-permits/">Website</a>.</p></li>
-</ol>
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-vancouver-permits" class="csl-entry" role="listitem">
+City of Vancouver. n.d. <span>“Issued Building Permits.”</span> City of Vancouver Open Data Portal. Accessed December 9, 2026. <a href="https://opendata.vancouver.ca/explore/dataset/issued-building-permits/">https://opendata.vancouver.ca/explore/dataset/issued-building-permits/</a>.
+</div>
+<div id="ref-sklearn-pitfalls" class="csl-entry" role="listitem">
+<span class="nocase">scikit-learn developers</span>. n.d.-a. <span>“Common Pitfalls and Recommended Practices.”</span> Accessed December 9, 2026. <a href="https://scikit-learn.org/stable/common_pitfalls.html">https://scikit-learn.org/stable/common_pitfalls.html</a>.
+</div>
+<div id="ref-sklearn-dummyregressor" class="csl-entry" role="listitem">
+<span class="nocase">scikit-learn developers</span>. n.d.-b. <span>“<span>DummyRegressor</span>.”</span> Accessed December 9, 2026. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.dummy.DummyRegressor.html">https://scikit-learn.org/stable/modules/generated/sklearn.dummy.DummyRegressor.html</a>.
+</div>
+<div id="ref-sklearn-linear-regression" class="csl-entry" role="listitem">
+<span class="nocase">scikit-learn developers</span>. n.d.-c. <span>“<span>LinearRegression</span>.”</span> Accessed December 9, 2026. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LinearRegression.html">https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LinearRegression.html</a>.
+</div>
+<div id="ref-sklearn-onehotencoder" class="csl-entry" role="listitem">
+<span class="nocase">scikit-learn developers</span>. n.d.-d. <span>“<span>OneHotEncoder</span>.”</span> Accessed December 9, 2026. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.OneHotEncoder.html">https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.OneHotEncoder.html</a>.
+</div>
+<div id="ref-sklearn-regression-metrics" class="csl-entry" role="listitem">
+<span class="nocase">scikit-learn developers</span>. n.d.-e. <span>“Regression Metrics.”</span> Accessed December 9, 2026. <a href="https://scikit-learn.org/stable/modules/model_evaluation.html#regression-metrics">https://scikit-learn.org/stable/modules/model_evaluation.html#regression-metrics</a>.
+</div>
+</div>
 </section>
 <section id="reproducibility-and-ai-use-note" class="level2">
 <h2 class="anchored" data-anchor-id="reproducibility-and-ai-use-note">Reproducibility and AI-use note</h2>

@@ -52,7 +52,7 @@ $(MODEL_FIGURES) $(MODEL_TABLES) &: $(TRAIN) $(TEST) scripts/train_evaluate.py s
 	$(PYTHON) scripts/train_evaluate.py --train-file $(TRAIN) --test-file $(TEST) --output-dir results --seed 42
 
 # Render the Quarto paper only when the source or an artifact changes.
-$(REPORT): analysis/permit-processing-time-prediction.qmd $(ARTIFACTS)
+$(REPORT): analysis/permit-processing-time-prediction.qmd analysis/references.bib $(ARTIFACTS)
 	$(QUARTO) render analysis/permit-processing-time-prediction.qmd --to html
 
 # Publish a copy of the rendered paper to GitHub Pages.
