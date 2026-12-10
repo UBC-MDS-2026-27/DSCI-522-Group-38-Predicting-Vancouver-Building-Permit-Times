@@ -48,7 +48,7 @@ $(EDA_FIGURES) $(EDA_TABLES) &: $(TRAIN) scripts/exploratory_analysis.py
 	$(PYTHON) scripts/exploratory_analysis.py --input-file $(TRAIN) --output-dir results --seed 42
 
 # Train on the training set; use test data only for final evaluation.
-$(MODEL_FIGURES) $(MODEL_TABLES) &: $(TRAIN) $(TEST) scripts/train_evaluate.py src/prediction_diagnostics.py
+$(MODEL_FIGURES) $(MODEL_TABLES) &: $(TRAIN) $(TEST) scripts/train_evaluate.py src/calculate_regression_metrics.py src/prediction_diagnostics.py
 	$(PYTHON) scripts/train_evaluate.py --train-file $(TRAIN) --test-file $(TEST) --output-dir results --seed 42
 
 # Render the Quarto paper only when the source or an artifact changes.
