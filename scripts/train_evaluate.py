@@ -3,7 +3,7 @@
 The script consumes the frozen train/test files from validate_split_data.py.
 No raw-data preparation, train/test splitting, or exploratory analysis is done here.
 """
-
+import sys
 from pathlib import Path
 
 import click
@@ -17,10 +17,13 @@ from sklearn.compose import ColumnTransformer
 from sklearn.dummy import DummyRegressor
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LinearRegression
-from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.model_selection import cross_validate
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
+
+# Allow execution with `python scripts/train_evaluate.py` from the repository root.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from src.calculate_regression_metrics import calculate_regression_metrics
 
 TARGET = "PermitElapsedDays"
 NUMERIC = ["ProjectValue"]
@@ -168,12 +171,13 @@ def main(train_file: Path, test_file: Path, output_dir: Path, seed: int) -> None
         model.fit(x_train, y_train)
         predicted = model.predict(x_test)
         predictions[name] = predicted
+        metrics = calculate_regression_metrics(y_test, predicted)
         test_rows.append(
             {
                 "Model": name,
-                "Test MAE (days)": mean_absolute_error(y_test, predicted),
-                "Test RMSE (days)": np.sqrt(mean_squared_error(y_test, predicted)),
-                "Test R²": r2_score(y_test, predicted),
+                "Test MAE (days)": metrics["mae"],
+                "Test RMSE (days)": metrics["rmse"],
+                "Test R²": metrics["r2"],
             }
         )
     test_results = pd.DataFrame(test_rows)
