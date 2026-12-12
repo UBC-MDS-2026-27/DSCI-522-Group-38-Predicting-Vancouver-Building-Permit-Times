@@ -58,7 +58,15 @@ We examine the distribution of elapsed time, differences among work types, and t
 ```{python}
 #| label: tbl-duration-summary
 #| tbl-cap: "Summary of permit processing times in the training data (days)."
-pd.read_csv(ROOT / "results" / "tables" / "duration_summary.csv")
+duration_summary = pd.read_csv(
+    ROOT / "results" / "tables" / "duration_summary.csv",
+    index_col="Statistic",
+)
+duration_summary["Value"] = [
+    f"{value:,.0f}" if statistic == "count" else f"{value:,.2f}"
+    for statistic, value in duration_summary["Value"].items()
+]
+duration_summary
 
 ```
 
@@ -73,9 +81,12 @@ Differences among groups suggest that type of work may help explain variability;
 ![Project value versus elapsed processing time for up to 5,000 training permits. Project value is shown as log(1 + project value).](../results/figures/project_value_scatter.png){#fig-value-scatter}
 
 ```{python}
-#| label: project-value-correlation
+#| label: tbl-project-value-correlation
+#| tbl-cap: "Spearman rank correlation between project value and elapsed processing time in the training data."
 pd.read_csv(ROOT / "results" / "tables" / "project_value_correlation.csv")
 ```
+
+@tbl-project-value-correlation reports the Spearman rank correlation between project value and elapsed processing time in the training data.
 
 ### Models and evaluation criteria
 
@@ -97,12 +108,24 @@ After selecting the pre-specified linear regression for comparison with the base
 #| label: tbl-test
 #| tbl-cap: "Final performance on the held-out test set. MAE and RMSE are in days."
 test_results = pd.read_csv(
-    ROOT / "results" / "tables" / "test_results.csv"
+    ROOT / "results" / "tables" / "test_results.csv",
+    index_col="Model",
 )
-test_results.set_index("Model").round(3)
+
+linear = test_results.loc["Linear regression"]
+baseline = test_results.loc["Baseline"]
+
+test_mae = linear["Test MAE (days)"]
+test_rmse = linear["Test RMSE (days)"]
+test_r2 = linear["Test R²"]
+
+mae_reduction = 1 - test_mae / baseline["Test MAE (days)"]
+rmse_reduction = 1 - test_rmse / baseline["Test RMSE (days)"]
+
+test_results.round(3)
 ```
 
-Table 3 shows that the linear regression model achieved a test-set MAE of 70.76 days, RMSE of 120.75 days, and R² of 0.324. Compared with the dummy baseline, MAE decreased by approximately 31.0% and RMSE by 17.8%. These improvements suggest that recorded permit characteristics contain useful predictive information, although substantial uncertainty remains when predicting individual processing times.
+@tbl-test shows that the linear regression model achieved a test-set MAE of `{python} f"{test_mae:.2f}"` days, RMSE of `{python} f"{test_rmse:.2f}"` days, and R² of `{python} f"{test_r2:.3f}"`. Compared with the dummy baseline, MAE decreased by `{python} f"{mae_reduction:.1%}"` and RMSE by `{python} f"{rmse_reduction:.1%}"`. Substantial uncertainty remains when predicting individual processing times.
 
 The following residual diagnostics make the limitations of point prediction visible. A residual is *actual days minus predicted days*: positive values indicate underprediction, and negative values indicate overprediction.
 
@@ -114,12 +137,33 @@ The following residual diagnostics make the limitations of point prediction visi
 #| label: tbl-diagnostics
 #| tbl-cap: "Summary of held-out test prediction diagnostics."
 diagnostics = pd.read_csv(
-    ROOT / "results" / "tables" / "prediction_diagnostics.csv"
-)
-diagnostics.set_index("Statistic").round(2)
+    ROOT / "results" / "tables" / "prediction_diagnostics.csv",
+    index_col="Statistic",
+)["Value"]
+
+n_test = int(diagnostics["Test observations"])
+n_over = int(diagnostics["Overpredicted observations"])
+n_under = int(diagnostics["Underpredicted observations"])
+n_negative = int(diagnostics["Negative predictions"])
+median_abs_error = diagnostics["Median absolute error (days)"]
+median_residual = diagnostics["Median residual (days)"]
+mean_residual = diagnostics["Mean residual (days)"]
+
+count_rows = {
+    "Test observations",
+    "Overpredicted observations",
+    "Underpredicted observations",
+    "Negative predictions",
+}
+diagnostics_display = diagnostics.to_frame()
+diagnostics_display["Value"] = [
+    f"{value:,.0f}" if statistic in count_rows else f"{value:,.2f}"
+    for statistic, value in diagnostics.items()
+]
+diagnostics_display
 ```
 
-The prediction diagnostics in Table 4 show that the linear regression model overpredicted processing times for 6,887 observations (65.3%) and underpredicted them for 3,658 observations (34.7%). The median absolute error was 41.97 days, compared with a mean absolute error of 70.76 days, indicating that larger prediction errors increased the average absolute error. The median residual was −19.60 days, whereas the mean residual was approximately −0.84 days, suggesting an asymmetric error distribution. Additionally, the model generated four negative processing-time predictions, highlighting a limitation of unconstrained linear regression.
+@tbl-diagnostics shows that the model overpredicted for `{python} f"{n_over:,}"` observations (`{python} f"{n_over / n_test:.1%}"`) and underpredicted for `{python} f"{n_under:,}"` observations (`{python} f"{n_under / n_test:.1%}"`). The median absolute error was `{python} f"{median_abs_error:.2f}"` days and the mean absolute error was `{python} f"{test_mae:.2f}"` days. The median residual was `{python} f"{median_residual:.2f}"` days and the mean residual was `{python} f"{mean_residual:.2f}"` days. The model produced `{python} n_negative` negative predictions.
 
 ## Discussion
 
@@ -145,4 +189,4 @@ This study has important limitations. First, the source includes permits that **
 
 ## Reproducibility and AI-use note
 
-The project uses a Python environment defined in `pyproject.toml` and `uv.lock`. Model and EDA code should be reviewed and run by the authors. Generative AI was used for assistance reviewing workflow design, debugging, and drafting analysis text; authors must verify numerical claims, citations, source data and code, and record accurate example prompts in the project README.
+The analysis environment is defined in `pyproject.toml` and `uv.lock`. The team used OpenAI's ChatGPT to support analysis design, troubleshoot Python and Quarto, check statistical interpretations, and revise explanatory text. Team members reviewed the suggestions and remain responsible for the final code, analysis, sources, and writing. Representative prompts are documented in the project README.
