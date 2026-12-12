@@ -12,11 +12,12 @@ format:
     code-fold: true
     embed-resources: true
 execute:
-  echo: true
+  echo: false
   warning: false
   message: false
   cache: false
 jupyter: python3
+bibliography: references.bib
 ---
 
 ## Summary
@@ -25,7 +26,7 @@ We investigate how well publicly recorded characteristics of Vancouver building 
 
 ## Introduction
 
-Waiting for a building permit can affect construction scheduling, budgets, and public expectations. This report asks: **How accurately can elapsed issuance time be estimated from permit characteristics that may be available at or near the creation of a permit number?** Our outcome is **permit elapsed days**, the calendar-day difference between permit-number creation and first issuance. The City of Vancouver's Issued Building Permits open dataset provides one record per listed issued permit, along with project value, work type, permit category, property use, geographic area, and issuance-related dates \[1\].
+Waiting for a building permit can affect construction scheduling, budgets, and public expectations. This report asks: **How accurately can elapsed issuance time be estimated from permit characteristics that may be available at or near the creation of a permit number?** Our outcome is **permit elapsed days**, the calendar-day difference between permit-number creation and first issuance. The City of Vancouver's Issued Building Permits open dataset provides one record per listed issued permit, along with project value, work type, permit category, property use, geographic area, and issuance-related dates [@vancouver-permits].
 
 To avoid explicit future information, we exclude **issue year** and issue date from our predictors. We use project value, type of work, permit category, property use, and geographic local area. Whether every retained field is finalized at the moment of application requires separate domain verification; thus the results should not be interpreted as a deployed application-time predictor.
 
@@ -33,7 +34,7 @@ To avoid explicit future information, we exclude **issue year** and issue date f
 
 ### Data source and snapshot
 
-The analysis uses the City of Vancouver's open data \[1\]. We download the dataset using the `script scripts/download_data.py`, which retrieves the CSV file from the public portal and saves it to `data/raw/`. The script checks whether a local copy already exists and downloads the dataset only if the **local snapshot is missing**. This helps preserve a consistent data snapshot and makes the analysis reproducible. Since the City of Vancouver periodically updates the online dataset, downloading a new copy may change the number of observations and the results of the analysis. The analysis therefore uses the group's checked-in snapshot when available. To run the download script, use the instructions in the README from the repository root.
+The analysis uses the City of Vancouver's open data [@vancouver-permits]. We download the dataset using the `script scripts/download_data.py`, which retrieves the CSV file from the public portal and saves it to `data/raw/`. The script checks whether a local copy already exists and downloads the dataset only if the **local snapshot is missing**. This helps preserve a consistent data snapshot and makes the analysis reproducible. Since the City of Vancouver periodically updates the online dataset, downloading a new copy may change the number of observations and the results of the analysis. The analysis therefore uses the group's checked-in snapshot when available. To run the download script, use the instructions in the README from the repository root.
 
 ```{python}
 #| label: setup
@@ -47,7 +48,7 @@ if ROOT.name == "analysis":
 ```
 ### Data preparation and train/test separation
 
-The `scripts/validate_split_data.py` script validates and prepares the raw snapshot, retains the response and five predictors, and saves an 80/20 train/test split using seed 42. The resulting files, `data/processed/permits_train.csv` and `data/processed/permits_test.csv`, supply the EDA and modelling scripts. Identifier fields and post-issuance variables are excluded from the model inputs. Exploratory analysis and five-fold cross-validation use training data only, with imputation and encoding fitted within each training fold to prevent information leakage \[2\].
+The `scripts/validate_split_data.py` script validates and prepares the raw snapshot, retains the response and five predictors, and saves an 80/20 train/test split using seed 42. The resulting files, `data/processed/permits_train.csv` and `data/processed/permits_test.csv`, supply the EDA and modelling scripts. Identifier fields and post-issuance variables are excluded from the model inputs. Exploratory analysis and five-fold cross-validation use training data only, with imputation and encoding fitted within each training fold to prevent information leakage [@sklearn-pitfalls].
 
 ### Exploratory data analysis (training data only)
 
@@ -73,15 +74,16 @@ Differences among groups suggest that type of work may help explain variability;
 ![Project value versus elapsed processing time for up to 5,000 training permits. Project value is shown as log(1 + project value).](../results/figures/project_value_scatter.png){#fig-value-scatter}
 
 ```{python}
-#| label: project-value-correlation
+#| label: tbl-project-value-correlation
+#| tbl-cap: "Spearman rank correlation between project value and permit processing time in the training data."
 pd.read_csv(ROOT / "results" / "tables" / "project_value_correlation.csv")
 ```
 
 ### Models and evaluation criteria
 
-The baseline is a dummy regressor that always predicts the training-fold mean. We compare it with ordinary least-squares linear regression \[3\]. Numeric project values receive median imputation, log(1+x) transformation, and standardization. Categorical variables receive a constant missing-value imputation and one-hot encoding; categories beyond a maximum of 15 per feature are grouped into an infrequent category **using only the fitting fold**. The pipeline is fitted from scratch within each cross-validation fold, avoiding information leakage \[2\].
+The baseline is a dummy regressor that always predicts the training-fold mean [@sklearn-dummyregressor]. We compare it with ordinary least-squares linear regression [@sklearn-linear-regression]. Numeric project values receive median imputation, log(1+x) transformation, and standardization. Categorical variables receive a constant missing-value imputation and one-hot encoding. The encoder produces at most 15 output columns per input feature, including an infrequent-category column when needed, with categories learned **using only the fitting fold** [@sklearn-onehotencoder]. The pipeline is fitted from scratch within each cross-validation fold, avoiding information leakage [@sklearn-pitfalls].
 
-We use **mean absolute error (MAE)** for average absolute error in days, **root mean squared error (RMSE)** to emphasize very large errors, and **R²** to compare explained variation with a constant baseline \[4\]. Lower MAE and RMSE are better; higher R² is better.
+We use **mean absolute error (MAE)** for average absolute error in days, **root mean squared error (RMSE)** to emphasize very large errors, and **R²** to compare explained variation with a constant baseline [@sklearn-regression-metrics]. Lower MAE and RMSE are better; higher R² is better.
 
 ## Results
 
@@ -98,12 +100,22 @@ After selecting the pre-specified linear regression for comparison with the base
 #| tbl-cap: "Final performance on the held-out test set. MAE and RMSE are in days."
 test_results = pd.read_csv(
     ROOT / "results" / "tables" / "test_results.csv"
-)
-test_results.set_index("Model").round(3)
+).set_index("Model")
+
+linear_metrics = test_results.loc["Linear regression"]
+baseline_metrics = test_results.loc["Baseline"]
+
+test_mae = linear_metrics["Test MAE (days)"]
+test_rmse = linear_metrics["Test RMSE (days)"]
+test_r2 = linear_metrics["Test R²"]
+
+mae_reduction_pct = 100 * (1 - test_mae / baseline_metrics["Test MAE (days)"])
+rmse_reduction_pct = 100 * (1 - test_rmse / baseline_metrics["Test RMSE (days)"])
+
+test_results.round(3)
 ```
 
-Table 3 shows that the linear regression model achieved a test-set MAE of 70.76 days, RMSE of 120.75 days, and R² of 0.324. Compared with the dummy baseline, MAE decreased by approximately 31.0% and RMSE by 17.8%. These improvements suggest that recorded permit characteristics contain useful predictive information, although substantial uncertainty remains when predicting individual processing times.
-
+@tbl-test shows that the linear regression model achieved a test-set MAE of `{python} f"{test_mae:.2f}"` days, RMSE of `{python} f"{test_rmse:.2f}"` days, and R² of `{python} f"{test_r2:.3f}"`. Compared with the dummy baseline, MAE decreased by approximately `{python} f"{mae_reduction_pct:.1f}"`% and RMSE by `{python} f"{rmse_reduction_pct:.1f}"`%. These improvements suggest that recorded permit characteristics contain useful predictive information, although substantial uncertainty remains when predicting individual processing times.
 The following residual diagnostics make the limitations of point prediction visible. A residual is *actual days minus predicted days*: positive values indicate underprediction, and negative values indicate overprediction.
 
 ![Residuals versus predicted processing times for the held-out test set. The dashed line marks zero error.](../results/figures/residuals.png){#fig-residuals}
@@ -115,33 +127,33 @@ The following residual diagnostics make the limitations of point prediction visi
 #| tbl-cap: "Summary of held-out test prediction diagnostics."
 diagnostics = pd.read_csv(
     ROOT / "results" / "tables" / "prediction_diagnostics.csv"
-)
-diagnostics.set_index("Statistic").round(2)
-```
+).set_index("Statistic")
 
-The prediction diagnostics in Table 4 show that the linear regression model overpredicted processing times for 6,887 observations (65.3%) and underpredicted them for 3,658 observations (34.7%). The median absolute error was 41.97 days, compared with a mean absolute error of 70.76 days, indicating that larger prediction errors increased the average absolute error. The median residual was −19.60 days, whereas the mean residual was approximately −0.84 days, suggesting an asymmetric error distribution. Additionally, the model generated four negative processing-time predictions, highlighting a limitation of unconstrained linear regression.
+n_test = int(diagnostics.loc["Test observations", "Value"])
+n_over = int(diagnostics.loc["Overpredicted observations", "Value"])
+n_under = int(diagnostics.loc["Underpredicted observations", "Value"])
+over_pct = 100 * n_over / n_test
+under_pct = 100 * n_under / n_test
+
+median_ae = diagnostics.loc["Median absolute error (days)", "Value"]
+median_residual = diagnostics.loc["Median residual (days)", "Value"]
+mean_residual = diagnostics.loc["Mean residual (days)", "Value"]
+n_negative = int(diagnostics.loc["Negative predictions", "Value"])
+
+diagnostics.round(2)
+```
+The prediction diagnostics in @tbl-diagnostics show that the linear regression model overpredicted processing times for `{python} f"{n_over:,}"` observations (`{python} f"{over_pct:.1f}"`%) and underpredicted them for `{python} f"{n_under:,}"` observations (`{python} f"{under_pct:.1f}"`%). The median absolute error was `{python} f"{median_ae:.2f}"` days, compared with a mean absolute error of `{python} f"{test_mae:.2f}"` days, indicating that larger prediction errors increased the average absolute error. The median residual was `{python} f"{median_residual:.2f}"` days, whereas the mean residual was approximately `{python} f"{mean_residual:.2f}"` days, suggesting an asymmetric error distribution. Additionally, the model generated `{python} n_negative` negative processing-time predictions, highlighting a limitation of unconstrained linear regression.
 
 ## Discussion
 
-The analysis suggests that basic recorded permit attributes can provide useful, but incomplete, information about elapsed issuance time. The work-type comparisons in Figure 2 and the association between project value and duration in Figure 3 help motivate this model; neither establishes causal effects. Figures 4 and 5 show that the model compresses very long observed durations into a narrower range of predictions, consistent with underestimating exceptional delays.
+The analysis suggests that basic recorded permit attributes can provide useful, but incomplete, information about elapsed issuance time. The work-type comparisons in @fig-worktype-box and the association between project value and duration in @fig-value-scatter help motivate this model; neither establishes causal effects. @fig-residuals and @fig-actual-pred show that the model compresses very long observed durations into a narrower range of predictions, consistent with underestimating exceptional delays.
 
 This study has important limitations. First, the source includes permits that **were issued**, rather than a representative sample of all submitted or pending permit requests; outcomes for unresolved applications are not represented. Second, not all fields can be verified as recorded at application time. Third, random splitting tests predictions for similarly sampled historical records, not necessarily generalization to future years or changing permitting procedures. Fourth, the model excludes potentially relevant factors such as application completeness, review complexity and office workload. Future work could examine application-time feature availability, out-of-time validation and alternative regression methods within a new training/validation design. We do not use these final test results for further model selection.
 
 ## References
 
-1.  City of Vancouver. *Issued building permits*. City of Vancouver Open Data Portal. [Dataset and data dictionary](https://opendata.vancouver.ca/explore/dataset/issued-building-permits/).
-
-2.  scikit-learn developers. *Common pitfalls and recommended practices*. [Documentation](https://scikit-learn.org/stable/common_pitfalls.html).
-
-3.  scikit-learn developers. *LinearRegression*. [Documentation](https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LinearRegression.html).
-
-4.  scikit-learn developers. *Regression metrics*. [Documentation](https://scikit-learn.org/stable/modules/model_evaluation.html#regression-metrics).
-
-5.  scikit-learn developers. *OneHotEncoder*. [Documentation](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.OneHotEncoder.html).
-
-6.  scikit-learn developers. *DummyRegressor*. [Documentation](https://scikit-learn.org/stable/modules/generated/sklearn.dummy.DummyRegressor.html).
-
-7.  MondayPermits. *Vancouver building permits issued this week*. [Website](https://mondaypermits.ca/vancouver-building-permits/).
+::: {#refs}
+:::
 
 ## Reproducibility and AI-use note
 
