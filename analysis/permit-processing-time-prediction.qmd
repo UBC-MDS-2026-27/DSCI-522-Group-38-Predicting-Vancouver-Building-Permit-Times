@@ -59,7 +59,15 @@ We examine the distribution of elapsed time, differences among work types, and t
 ```{python}
 #| label: tbl-duration-summary
 #| tbl-cap: "Summary of permit processing times in the training data (days)."
-pd.read_csv(ROOT / "results" / "tables" / "duration_summary.csv")
+duration_summary = pd.read_csv(
+    ROOT / "results" / "tables" / "duration_summary.csv",
+    index_col="Statistic",
+)
+duration_summary["Value"] = [
+    f"{value:,.0f}" if statistic == "count" else f"{value:,.2f}"
+    for statistic, value in duration_summary["Value"].items()
+]
+duration_summary
 
 ```
 
@@ -78,6 +86,8 @@ Differences among groups suggest that type of work may help explain variability;
 #| tbl-cap: "Spearman rank correlation between project value and permit processing time in the training data."
 pd.read_csv(ROOT / "results" / "tables" / "project_value_correlation.csv")
 ```
+
+@tbl-project-value-correlation reports the Spearman rank correlation between project value and elapsed processing time in the training data.
 
 ### Models and evaluation criteria
 
@@ -157,4 +167,4 @@ This study has important limitations. First, the source includes permits that **
 
 ## Reproducibility and AI-use note
 
-The project uses a Python environment defined in `pyproject.toml` and `uv.lock`. Model and EDA code should be reviewed and run by the authors. Generative AI was used for assistance reviewing workflow design, debugging, and drafting analysis text; authors must verify numerical claims, citations, source data and code, and record accurate example prompts in the project README.
+The analysis environment is defined in `pyproject.toml` and `uv.lock`. The team used OpenAI's ChatGPT to support analysis design, troubleshoot Python and Quarto, check statistical interpretations, and revise explanatory text. Team members reviewed the suggestions and remain responsible for the final code, analysis, sources, and writing. Representative prompts are documented in the project README.
