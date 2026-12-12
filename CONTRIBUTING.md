@@ -23,6 +23,27 @@ Humans must open GitHub issues and pull requests, make final review decisions, a
 
 ChatGPT Codex was used to structure CONTRIBUTING.md given the content and sections by a team member.
 
+## Work in the Docker container with Positron
+
+1. Complete the Docker and SSH key setup in the [README](README.md#setup).
+   From the project root, run:
+
+   ```bash
+   docker compose pull
+   docker compose up -d
+   docker compose ps
+   ```
+
+2. In Positron, open the Command Palette and run **Remote SSH: Show Remote
+   Menu**. Select **Connect to Host**, enter `root@localhost:2222`, and
+   choose **Linux** if prompted.
+3. In the remote window, open the `/workspace` folder.
+4. Use **Python: Select Interpreter** and select `/opt/venv/bin/python`.
+   In the Positron console, run `import sys; print(sys.executable)` to
+   confirm the interpreter path.
+5. When finished, close the remote Positron window and run
+   `docker compose down` from the project root on your computer.
+
 ## Update the published report
 
 GitHub Pages displays `docs/index.html`, a copy of our rendered report. Refresh this copy whenever the analysis is re-rendered.
