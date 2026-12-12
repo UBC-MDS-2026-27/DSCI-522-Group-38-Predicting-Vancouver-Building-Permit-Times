@@ -1,0 +1,10 @@
+Statistic,Value
+Test observations,10545.0
+Underpredicted observations,3658.0
+Overpredicted observations,6887.0
+Median absolute error (days),41.97490061360443
+Median residual (days),-19.602484975215347
+Mean residual (days),-0.8418473319601518
+Negative predictions,4.0
+Minimum predicted time (days),-7.476728758895206
+Maximum predicted time (days),436.29898634741363

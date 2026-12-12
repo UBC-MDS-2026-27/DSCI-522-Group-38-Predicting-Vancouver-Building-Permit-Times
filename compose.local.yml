@@ -1,0 +1,4 @@
+services:
+  analysis-env:
+    volumes:
+      - ~/.ssh/id_ed25519_dsci522.pub:/root/.ssh/authorized_keys:ro

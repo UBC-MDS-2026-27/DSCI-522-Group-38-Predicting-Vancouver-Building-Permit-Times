@@ -79,7 +79,7 @@ pd.read_csv(ROOT / "results" / "tables" / "project_value_correlation.csv")
 
 ### Models and evaluation criteria
 
-The baseline is a dummy regressor that always predicts the training-fold mean. We compare it with ordinary least-squares linear regression \[3\]. Numeric project values receive median imputation, log(1+x) transformation, and standardization. Categorical variables receive a constant missing-value imputation and one-hot encoding; categories beyond a maximum of 15 per feature are grouped into an infrequent category **using only the fitting fold**. The pipeline is fitted from scratch within each cross-validation fold, avoiding information leakage \[2\].
+The baseline is a `DummyRegressor` that always predicts the training-fold mean \[6\]. We compare it with ordinary least-squares linear regression \[3\]. Numeric project values receive median imputation, log(1+x) transformation, and standardization. Categorical variables receive a constant missing-value imputation and one-hot encoding with `OneHotEncoder` \[5\]. Categories beyond a maximum of 15 per feature are grouped into an infrequent category using **only the fitting fold**. The pipeline is fitted from scratch within each cross-validation fold, avoiding information leakage \[2\].
 
 We use **mean absolute error (MAE)** for average absolute error in days, **root mean squared error (RMSE)** to emphasize very large errors, and **R²** to compare explained variation with a constant baseline \[4\]. Lower MAE and RMSE are better; higher R² is better.
 
@@ -140,8 +140,6 @@ This study has important limitations. First, the source includes permits that **
 5.  scikit-learn developers. *OneHotEncoder*. [Documentation](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.OneHotEncoder.html).
 
 6.  scikit-learn developers. *DummyRegressor*. [Documentation](https://scikit-learn.org/stable/modules/generated/sklearn.dummy.DummyRegressor.html).
-
-7.  MondayPermits. *Vancouver building permits issued this week*. [Website](https://mondaypermits.ca/vancouver-building-permits/).
 
 ## Reproducibility and AI-use note
 
