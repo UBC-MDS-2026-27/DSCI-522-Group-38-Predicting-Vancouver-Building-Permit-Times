@@ -40,7 +40,7 @@ $(RAW):
 	$(PYTHON) scripts/download_data.py --url '$(DATA_URL)' --write-to data/raw
 
 # Validate once and produce BOTH partitions from the same random split.
-$(TRAIN) $(TEST) &: $(RAW) scripts/validate_split_data.py
+$(TRAIN) $(TEST) &: $(RAW) scripts/validate_split_data.py src/validate_category_coverage.py
 	$(PYTHON) scripts/validate_split_data.py --input-file $(RAW) --output-dir data/processed --test-size 0.20 --seed 42
 
 # EDA is performed on the training partition only; outputs are built together.
