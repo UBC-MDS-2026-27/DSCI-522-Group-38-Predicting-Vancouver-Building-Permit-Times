@@ -44,32 +44,86 @@ ChatGPT Codex was used to structure CONTRIBUTING.md given the content and sectio
 5. When finished, close the remote Positron window and run
    `docker compose down` from the project root on your computer.
 
+## Change the analysis
+
+Work on a feature branch after completing the setup in the README.
+
+- Edit `scripts/` to change the analysis workflow.
+- Edit `src/` to change reusable functions, and update their tests in `tests/`.
+- Edit `analysis/permit-processing-time-prediction.qmd` to change the report and `analysis/references.bib` to update citations.
+- Update the Makefile dependencies if a script starts using a new source file.
+
+From the repository root on your computer, with Docker running, run the tests and rebuild the analysis:
+
+```bash
+docker compose run --rm analysis-env uv run --locked python -m pytest
+docker compose run --rm analysis-env make all
+```
+
+The Makefile regenerates affected results, renders the report, and updates `docs/index.html`. Open that HTML file and check the text, tables, figures, and citations.
+
+Include the changed source files, tests, and updated `docs/index.html` in your pull request. Leave generated processed data and files under `results/` out of the commit. Request a teammate's review before merging.
+
+## Add or update dependencies
+
+Work on a feature branch. From the repository root on your computer, add a package or change its pinned version with:
+
+```bash
+docker compose run --rm analysis-env uv add "PACKAGE==VERSION"
+```
+
+Replace `PACKAGE` and `VERSION` with the required package name and exact version. For a development dependency, such as a testing tool, use:
+
+```bash
+docker compose run --rm analysis-env uv add --dev "PACKAGE==VERSION"
+```
+
+These commands update `pyproject.toml` and `uv.lock`. Review and commit both files together, then push your branch.
+
+The **Publish image to Docker Hub** GitHub Actions workflow builds and publishes the updated environment and commits its new image tag to `docker-compose.yml` on your branch.
+
+After the workflow succeeds, with a clean working tree, run:
+
+```bash
+git pull --ff-only
+docker compose pull
+```
+
+If you have a running Positron container, close its remote window, recreate the container, and reconnect:
+
+```bash
+docker compose up -d --force-recreate
+```
+
+Check the updated environment by running:
+
+```bash
+docker compose run --rm analysis-env uv run --locked python -m pytest
+docker compose run --rm analysis-env make -B all
+```
+
+The `-B` option rebuilds all targets so the new dependencies are tested even when generated outputs already exist. Inspect the report and request teammate review before merging.
+
 ## Update the published report
 
-GitHub Pages displays `docs/index.html`, a copy of our rendered report. Refresh this copy whenever the analysis is re-rendered.
+GitHub Pages displays `docs/index.html`, a copy of our rendered report.
 
-After completing the container setup, run these commands from the repository root on a feature branch, using Git Bash on Windows or a terminal on macOS/Linux, with Docker running:
+After completing the README setup, run these commands from the repository root on your feature branch, with Docker running:
 
 ```bash
 docker compose pull
-docker compose run --rm analysis-env uv run --locked quarto render analysis/permit-processing-time-prediction.qmd --to html
+docker compose run --rm analysis-env make all
 ```
 
-After rendering succeeds, copy the updated report into `docs/`:
+The Makefile builds the required analysis outputs, renders the report, copies it to `docs/index.html`, and ensures `docs/.nojekyll` exists.
 
-```bash
-mkdir -p docs
-cp analysis/permit-processing-time-prediction.html docs/index.html
-touch docs/.nojekyll
-```
+Keep `embed-resources: true` enabled in the report's YAML header so the HTML includes its figures and styling.
 
-Keep `embed-resources: true` enabled in the report’s YAML header so the HTML includes its figures and styling.
-
-Open `docs/index.html` locally and check the text, tables, figures and links. Commit the updated report HTML and publishing files, then open a pull request for teammate review.
+Open `docs/index.html` locally and check the text, tables, figures, citations, and links. Include the updated published HTML and any source changes in your pull request for teammate review.
 
 GitHub Pages must be configured to deploy from the `main` branch and `/docs` folder. After merging and deployment, check the [published report](https://ubc-mds-2026-27.github.io/DSCI-522-Group-38-Predicting-Vancouver-Building-Permit-Times/) again.
 
-Before creating release `1.0.0`, confirm that the published report matches the version included in the release.
+Before creating a release, confirm that the published report matches the version included in that release.
 
 ## Licences and sources
 
