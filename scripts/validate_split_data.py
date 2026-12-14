@@ -2,13 +2,15 @@
 
 import warnings
 from pathlib import Path
-
 import click
 import numpy as np
 import pandas as pd
 import pandera.pandas as pa
+import sys
 from pandera.errors import SchemaErrors
 from sklearn.model_selection import train_test_split
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from src.validate_category_coverage import validate_category_coverage
 
 COLUMN_MAPPING = {
     "permitnumber": "PermitNumber",
@@ -234,22 +236,17 @@ def main(input_file, output_dir, test_size, seed):
             **categorical_schema,
         }
     )
+    
     try:
         data = schema.validate(data, lazy=True)
     except SchemaErrors as exc:
         raise click.ClickException(f"Structural validation failed:\n{exc}") from exc
 
-    for name in CATEGORICAL_COLUMNS:
-        missing_rate = data[name].isna().mean()
-        if missing_rate > MAX_MISSING[name]:
-            raise click.ClickException(
-                f"{name} is {missing_rate:.2%} missing. Limit: {MAX_MISSING[name]:.0%}."
-            )
-        if data[name].nunique() < 2:
-            raise click.ClickException(
-                f"{name} must have at least two observed levels."
-            )
-
+    try:
+        data = validate_category_coverage(data, MAX_MISSING)
+    except ValueError as exc:
+        raise click.ClickException(str(exc)) from exc
+    
     for name, limit in {"ProjectValue": 2_000_000_000, TARGET: 3650}.items():
         count = data[name].gt(limit).sum()
         if count:

@@ -40,7 +40,7 @@ $(RAW):
 	$(PYTHON) scripts/download_data.py --url '$(DATA_URL)' --write-to data/raw
 
 # Validate once and produce BOTH partitions from the same random split.
-$(TRAIN) $(TEST) &: $(RAW) scripts/validate_split_data.py
+$(TRAIN) $(TEST) &: $(RAW) scripts/validate_split_data.py src/validate_category_coverage.py
 	$(PYTHON) scripts/validate_split_data.py --input-file $(RAW) --output-dir data/processed --test-size 0.20 --seed 42
 
 # EDA is performed on the training partition only; outputs are built together.
@@ -52,7 +52,7 @@ $(MODEL_FIGURES) $(MODEL_TABLES) &: $(TRAIN) $(TEST) scripts/train_evaluate.py s
 	$(PYTHON) scripts/train_evaluate.py --train-file $(TRAIN) --test-file $(TEST) --output-dir results --seed 42
 
 # Render the Quarto paper only when the source or an artifact changes.
-$(REPORT): analysis/permit-processing-time-prediction.qmd $(ARTIFACTS)
+$(REPORT): analysis/permit-processing-time-prediction.qmd analysis/references.bib $(ARTIFACTS)
 	$(QUARTO) render analysis/permit-processing-time-prediction.qmd --to html
 
 # Publish a copy of the rendered paper to GitHub Pages.
