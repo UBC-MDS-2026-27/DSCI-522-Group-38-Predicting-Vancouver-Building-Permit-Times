@@ -9,6 +9,7 @@ import pandera.pandas as pa
 import sys
 from pandera.errors import SchemaErrors
 from sklearn.model_selection import train_test_split
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src.validate_category_coverage import validate_category_coverage
 
@@ -236,7 +237,7 @@ def main(input_file, output_dir, test_size, seed):
             **categorical_schema,
         }
     )
-    
+
     try:
         data = schema.validate(data, lazy=True)
     except SchemaErrors as exc:
@@ -246,7 +247,7 @@ def main(input_file, output_dir, test_size, seed):
         data = validate_category_coverage(data, MAX_MISSING)
     except ValueError as exc:
         raise click.ClickException(str(exc)) from exc
-    
+
     for name, limit in {"ProjectValue": 2_000_000_000, TARGET: 3650}.items():
         count = data[name].gt(limit).sum()
         if count:
