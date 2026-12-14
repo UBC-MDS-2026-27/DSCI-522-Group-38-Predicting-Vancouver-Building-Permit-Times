@@ -11,6 +11,8 @@ We compare ordinary linear regression with a dummy regressor that predicts the t
 
 On the dataset snapshot included in this repository, the linear regression model achieved a **test mean absolute error (MAE) of 70.76 days**, **root mean squared error (RMSE) of 120.75 days**, and **R² of 0.324**. Relative to the dummy baseline, this reduced MAE by approximately 31.0% and RMSE by 17.8%. Nevertheless, large errors remain for unusually long permit processing times. The dataset contains only issued permits, so the results do not describe unresolved applications; this exploratory model is not a production-ready estimate of an applicant's wait time.
 
+In practical terms, the model's predictions were about 71 days away from the observed processing times on average. Permit characteristics improved predictions compared with using the historical mean alone, but the remaining error is large enough to limit the model's usefulness for planning an individual project.
+
 ## Report
 
 The published report is available on [our GitHub Pages site](https://ubc-mds-2026-27.github.io/DSCI-522-Group-38-Predicting-Vancouver-Building-Permit-Times/). The source is [`analysis/permit-processing-time-prediction.qmd`](analysis/permit-processing-time-prediction.qmd), and the rendered report is also retained at [`analysis/permit-processing-time-prediction.html`](analysis/permit-processing-time-prediction.html). A self-contained copy is published as [`docs/index.html`](docs/index.html).
@@ -156,4 +158,5 @@ The team used OpenAI's ChatGPT to support analysis design, Python and Quarto tro
 
 ## Licenses
 
-See [`LICENSE.md`](LICENSE.md) for the repository's applicable software and report licenses. The City of Vancouver data is subject to the source provider's licensing terms, available through the [dataset portal](https://opendata.vancouver.ca/explore/dataset/issued-building-permits/).
+The source code is licensed under the MIT License. The original analysis report and its visualizations are licensed under the Creative Commons
+Attribution-NonCommercial-NoDerivatives 4.0 International License (CC BY-NC-ND 4.0). See [`LICENSE.md`](LICENSE.md) for details. The City of Vancouver dataset is distributed under the [Open Government Licence – Vancouver](https://opendata.vancouver.ca/pages/licence/).

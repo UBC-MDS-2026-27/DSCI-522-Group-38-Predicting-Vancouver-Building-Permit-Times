@@ -48,7 +48,7 @@ if ROOT.name == "analysis":
 ```
 ### Data preparation and train/test separation
 
-The `scripts/validate_split_data.py` script validates and prepares the raw snapshot, retains the response and five predictors, and saves an 80/20 train/test split using seed 42. The resulting files, `data/processed/permits_train.csv` and `data/processed/permits_test.csv`, supply the EDA and modelling scripts. Identifier fields and post-issuance variables are excluded from the model inputs. Exploratory analysis and five-fold cross-validation use training data only, with imputation and encoding fitted within each training fold to prevent information leakage [@sklearn-pitfalls].
+The `scripts/validate_split_data.py` script validates and prepares the raw snapshot, retains the response and five predictors, and saves an 80/20 train/test split using seed 42. Before splitting the data, we use a Pandera `DataFrameSchema` to check column types, permit-number uniqueness, and allowed values [@pandera-dataframe-schemas]. The resulting files, `data/processed/permits_train.csv` and `data/processed/permits_test.csv`, supply the EDA and modelling scripts. Identifier fields and post-issuance variables are excluded from the model inputs. Exploratory analysis and five-fold cross-validation use training data only, with imputation and encoding fitted within each training fold to prevent information leakage [@sklearn-pitfalls].
 
 ### Exploratory data analysis (training data only)
 
@@ -93,7 +93,7 @@ pd.read_csv(ROOT / "results" / "tables" / "project_value_correlation.csv")
 
 The baseline is a dummy regressor that always predicts the training-fold mean [@sklearn-dummyregressor]. We compare it with ordinary least-squares linear regression [@sklearn-linear-regression]. Numeric project values receive median imputation, log(1+x) transformation, and standardization. Categorical variables receive a constant missing-value imputation and one-hot encoding. The encoder produces at most 15 output columns per input feature, including an infrequent-category column when needed, with categories learned **using only the fitting fold** [@sklearn-onehotencoder]. The pipeline is fitted from scratch within each cross-validation fold, avoiding information leakage [@sklearn-pitfalls].
 
-We use **mean absolute error (MAE)** for average absolute error in days, **root mean squared error (RMSE)** to emphasize very large errors, and **R²** to compare explained variation with a constant baseline [@sklearn-regression-metrics]. Lower MAE and RMSE are better; higher R² is better.
+We use **mean absolute error (MAE)** for average absolute error in days, **root mean squared error (RMSE)** to emphasize very large errors, and **R²** to compare explained variation with a constant baseline [@sklearn-regression-metrics]. Lower MAE and RMSE are better; higher R² is better. We use scikit-learn's `ColumnTransformer` to apply separate preprocessing steps to numerical and categorical predictors [@sklearn-columntransformer].
 
 ## Results
 
@@ -159,6 +159,8 @@ The prediction diagnostics in @tbl-diagnostics show that the linear regression m
 The analysis suggests that basic recorded permit attributes can provide useful, but incomplete, information about elapsed issuance time. The work-type comparisons in @fig-worktype-box and the association between project value and duration in @fig-value-scatter help motivate this model; neither establishes causal effects. @fig-residuals and @fig-actual-pred show that the model compresses very long observed durations into a narrower range of predictions, consistent with underestimating exceptional delays.
 
 This study has important limitations. First, the source includes permits that **were issued**, rather than a representative sample of all submitted or pending permit requests; outcomes for unresolved applications are not represented. Second, not all fields can be verified as recorded at application time. Third, random splitting tests predictions for similarly sampled historical records, not necessarily generalization to future years or changing permitting procedures. Fourth, the model excludes potentially relevant factors such as application completeness, review complexity and office workload. Future work could examine application-time feature availability, out-of-time validation and alternative regression methods within a new training/validation design. We do not use these final test results for further model selection.
+
+The City publishes issued permits, so this study excludes applications that were still pending or were never issued. In addition, `PermitElapsedDays` starts when a permit number is generated and ends at first issuance. It therefore cannot answer how long an applicant waits from their first contact with the City. The historical random split also does not test how the model would perform for a future cohort if application volumes or review procedures changed.
 
 ## References
 
