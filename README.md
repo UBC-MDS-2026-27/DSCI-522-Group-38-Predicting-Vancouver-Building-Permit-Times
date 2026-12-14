@@ -76,9 +76,9 @@ A `Makefile` runs the entire analysis with one command inside the container:
 docker compose run --rm analysis-env make all
 ```
 
-This downloads the Vancouver building permits dataset if it is not already available (so you need an internet connection for the initial download), validates and prepares the data, splits it into training and test sets, performs exploratory data analysis, generates figures, fits and evaluates the regression model, and renders the Quarto report to `analysis/permit-processing-time-prediction.html`
+This downloads the Vancouver building permits dataset if it is not already available (so you need an internet connection for the initial download), validates and prepares the data, splits it into training and test sets, performs exploratory data analysis, generates figures, fits and evaluates the regression model, and renders the Quarto report to `analysis/permit-processing-time-prediction.html`. The project folder is mounted into the container, so the HTML file also appears in your local repository. Open it in a web browser to view the report.
 
-Finally, it publishes the report by copying both files to `docs/`, which GitHub Pages serves.
+Finally, it publishes the report by copying the file to `docs/`, which GitHub Pages serves.
 
 Because of `--rm`, the container is automatically removed when the command finishes, so there is nothing to stop afterwards.
 
