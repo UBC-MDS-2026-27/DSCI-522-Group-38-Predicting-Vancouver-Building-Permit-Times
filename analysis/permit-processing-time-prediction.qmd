@@ -150,7 +150,19 @@ median_residual = diagnostics.loc["Median residual (days)", "Value"]
 mean_residual = diagnostics.loc["Mean residual (days)", "Value"]
 n_negative = int(diagnostics.loc["Negative predictions", "Value"])
 
-diagnostics.round(2)
+count_rows = {
+    "Test observations",
+    "Overpredicted observations",
+    "Underpredicted observations",
+    "Negative predictions",
+}
+
+diagnostics_display = diagnostics.copy()
+diagnostics_display["Value"] = [
+    f"{value:,.0f}" if statistic in count_rows else f"{value:,.2f}"
+    for statistic, value in diagnostics["Value"].items()
+]
+diagnostics_display
 ```
 The prediction diagnostics in @tbl-diagnostics show that the linear regression model overpredicted processing times for `{python} f"{n_over:,}"` observations (`{python} f"{over_pct:.1f}"`%) and underpredicted them for `{python} f"{n_under:,}"` observations (`{python} f"{under_pct:.1f}"`%). The median absolute error was `{python} f"{median_ae:.2f}"` days, compared with a mean absolute error of `{python} f"{test_mae:.2f}"` days, indicating that larger prediction errors increased the average absolute error. The median residual was `{python} f"{median_residual:.2f}"` days, whereas the mean residual was approximately `{python} f"{mean_residual:.2f}"` days, suggesting an asymmetric error distribution. Additionally, the model generated `{python} n_negative` negative processing-time predictions, highlighting a limitation of unconstrained linear regression.
 
