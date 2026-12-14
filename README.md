@@ -40,6 +40,24 @@ ssh-keygen -t ed25519
 
 Press Enter to accept the default filename and follow the prompts. Check that the public key exists **before** starting the container. If the key is missing, Docker can create a directory at the expected file path, which prevents SSH from working later. If you use a different public-key filename, adjust the key path in `docker-compose.yml` accordingly.
 
+The container also uses your Git settings.
+Check that Git knows your name:
+
+``` bash
+git config --global user.name
+```
+
+If it prints nothing, set your name and email:
+
+``` bash
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+```
+
+If you skip this step and have no Git settings yet,
+Docker makes a *folder* named `~/.gitconfig` instead,
+and Git can't save your settings until you delete that folder.
+
 ### 2. Download the container image
 
 With Docker running, download the version-pinned image specified in [`docker-compose.yml`](docker-compose.yml):
@@ -50,86 +68,45 @@ docker compose pull
 
 This downloads the image for your computer's architecture. The Compose file specifies a `sha-` tag rather than `latest`, so the environment is associated with a particular image build.
 
-### 3. Reproduce the analysis
+### 3. Run the analysis
 
-From the repository root, run the following commands in order to
-download and prepare the data, generate the analysis results, and
-render the report inside the Docker container.
-
-#### 3.1 Download the raw data
-
-Run the following command from the repository root. The download script
-uses the existing `data/raw/raw_data.csv` snapshot if it is already
-present. Otherwise, it downloads the dataset from the City of Vancouver.
+A `Makefile` runs the entire analysis with one command inside the container:
 
 ```bash
-docker compose run --rm analysis-env \
-  uv run --locked python scripts/download_data.py \
-  --url 'https://opendata.vancouver.ca/api/explore/v2.1/catalog/datasets/issued-building-permits/exports/csv?lang=en&timezone=America%2FVancouver' \
-  --write-to data/raw
+docker compose run --rm analysis-env make all
 ```
 
-#### 3.2 Clean, validate, and split the data
+This downloads the Vancouver building permits dataset if it is not already available (so you need an internet connection for the initial download), validates and prepares the data, splits it into training and test sets, performs exploratory data analysis, generates figures, fits and evaluates the regression model, and renders the Quarto report to `analysis/permit-processing-time-prediction.html`
 
-Use the `data/raw/raw_data.csv` file from the preceding step. The script
-validates the data and creates an 80/20 train/test split with seed 42.
+Finally, it publishes the report by copying both files to `docs/`, which GitHub Pages serves.
+
+Because of `--rm`, the container is automatically removed when the command finishes, so there is nothing to stop afterwards.
+
+Make only reruns the steps whose input data or scripts have changed. If you run `make all` again without changing anything, it reports that there is nothing to be done. For example, if you edit `scripts/exploratory_analysis.py`, Make reruns the affected figure-generation step, then renders and publishes the updated report.
+
+### 4. Start again from scratch
+
+To delete the generated data, results, figures, and rendered reports, run:
 
 ```bash
-docker compose run --rm analysis-env \
-  uv run --locked python scripts/validate_split_data.py \
-  --input-file data/raw/raw_data.csv \
-  --output-dir data/processed \
-  --test-size 0.20 \
-  --seed 42
+docker compose run --rm analysis-env make clean
 ```
 
-This command writes two files.
+Then, run `make all` again to execute the entire analysis from scratch.
 
-- `data/processed/permits_train.csv` is the input for exploratory analysis
-  and model fitting.
-- `data/processed/permits_test.csv` is the input for final model evaluation.
+`make clean` keeps the published report in `docs/`, which the next `make all` replaces.
 
-#### 3.3 Generate exploratory figures and tables
+### 5. Run the tests
 
-Run exploratory analysis on the training data only. This saves figures
-to `results/figures/` and tables to `results/tables/`.
+The helper functions in `src/` used by the project scripts are tested with `pytest`.
+
+To run the tests inside the container, from the root of the repository, run:
 
 ```bash
-docker compose run --rm analysis-env \
-  uv run --locked python scripts/exploratory_analysis.py \
-  --input-file data/processed/permits_train.csv \
-  --output-dir results \
-  --seed 42
-```
-#### 3.4 Train and evaluate the models
-
-Run model training and cross-validation using the training data, then
-evaluate on the held-out test data. This saves model figures to
-`results/figures/` and evaluation tables to `results/tables/`.
-
-```bash
-docker compose run --rm analysis-env \
-  uv run --locked python scripts/train_evaluate.py \
-  --train-file data/processed/permits_train.csv \
-  --test-file data/processed/permits_test.csv \
-  --output-dir results \
-  --seed 42
-```
-#### 3.5 Render the report
-
-After running all four scripts above, render the report using their
-saved figures and tables.
-
-```bash
-docker compose run --rm analysis-env uv run --locked quarto render analysis/permit-processing-time-prediction.qmd --to html
+docker compose run --rm analysis-env uv run python -m pytest
 ```
 
-This writes the rendered report to
-`analysis/permit-processing-time-prediction.html`. The project folder
-is mounted into the container, so the HTML file also appears in your
-local repository. Open it in a web browser to view the report.
-
-The `--rm` option removes the temporary analysis container when rendering finishes, so there is no running container to stop. If you started the persistent container separately with `docker compose up -d`, stop it with `docker compose down` when finished.
+Each test file in `tests/` contains tests for the corresponding functions in `src/`.
 
 ## Contributing
 
