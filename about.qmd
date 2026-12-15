@@ -1,0 +1,26 @@
+---
+title: "About the Team"
+format: html
+---
+
+# Team 38
+
+We are four students in the University of British Columbia's Master of Data Science program. Our DSCI 522 project investigates how permit characteristics can help predict building permit processing times in Vancouver.
+
+## Patrick Li Pascal
+
+I am a Master of Data Science student at UBC with an interest in machine learning and data analysis. I enjoy exploring data and using it to solve real-world problems. Through this project, I have gained experience in building reproducible data science workflows and working in a team.
+
+## Yuvraj Singh Walia
+
+[GitHub profile](https://github.com/yuvrajwalia23)
+
+I am a UBC Master of Data Science student with a background in Computer Science and Engineering. I am interested in machine learning, backend software development, and building practical, data-driven applications. Through this project, I have been developing my skills in reproducible machine learning workflows and collaborative data science.
+
+## Louise Izere
+
+I am currently pursuing my Master of Data Science at UBC. My interests include data visualization, predictive modelling, and applying data science to practical problems. This project has helped me improve my technical and collaboration skills.
+
+## Jiyuan Wang
+
+I am currently working on the Master program of Data Science at UBC. My previous studies included computer science and science-related subjects, which led me to become interested in analyzing data and solving computational problems.

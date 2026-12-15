@@ -1,0 +1,23 @@
+
+project:
+  type: website
+  output-dir: docs
+  render:
+    - index.qmd
+    - about.qmd
+    - analysis/permit-processing-time-prediction.qmd
+
+website:
+  title: "Vancouver Building Permit Processing Times"
+  navbar:
+    left:
+      - href: index.qmd
+        text: Home
+      - href: analysis/permit-processing-time-prediction.qmd
+        text: Report
+      - href: about.qmd
+        text: About
+    right:
+      - icon: github
+        href: https://github.com/UBC-MDS-2026-27/dsci522-team-38
+        aria-label: GitHub repository
