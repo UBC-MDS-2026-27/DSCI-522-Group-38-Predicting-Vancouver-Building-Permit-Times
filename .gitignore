@@ -26,3 +26,5 @@ Thumbs.db
 
 # Generated analysis inputs
 /data/processed/
+/.quarto/
+**/*.quarto_ipynb

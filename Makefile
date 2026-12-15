@@ -26,12 +26,10 @@ MODEL_TABLES := results/tables/cv_results.csv \
                 results/tables/prediction_diagnostics.csv
 
 ARTIFACTS := $(EDA_FIGURES) $(EDA_TABLES) $(MODEL_FIGURES) $(MODEL_TABLES)
-REPORT := analysis/permit-processing-time-prediction.html
-PUBLISHED := docs/index.html
 
 .PHONY: all clean publish
 
-# Reproduce the complete pipeline, including the GitHub Pages copy.
+# Reproduce the complete pipeline, including the Quarto website.
 all: publish
 
 # Download only when raw data is absent. Existing snapshots are intentionally
@@ -51,20 +49,20 @@ $(EDA_FIGURES) $(EDA_TABLES) &: $(TRAIN) scripts/exploratory_analysis.py
 $(MODEL_FIGURES) $(MODEL_TABLES) &: $(TRAIN) $(TEST) scripts/train_evaluate.py src/calculate_regression_metrics.py src/prediction_diagnostics.py
 	$(PYTHON) scripts/train_evaluate.py --train-file $(TRAIN) --test-file $(TEST) --output-dir results --seed 42
 
-# Render the Quarto paper only when the source or an artifact changes.
-$(REPORT): analysis/permit-processing-time-prediction.qmd analysis/references.bib $(ARTIFACTS)
-	$(QUARTO) render analysis/permit-processing-time-prediction.qmd --to html
 
-# Publish a copy of the rendered paper to GitHub Pages.
-publish: $(PUBLISHED)
+# Publish the complete Quarto website.
+.DELETE_ON_ERROR:
 
-$(PUBLISHED): $(REPORT)
-	mkdir -p docs
-	cp $(REPORT) $(PUBLISHED)
-	touch docs/.nojekyll
+publish: docs/index.html
 
-# Remove generated intermediate data, results and local HTML, retaining
-# docs/ (GitHub Pages) and the checked-in raw data snapshot.
+docs/index.html: _quarto.yml index.qmd about.qmd README.md \
+                 analysis/permit-processing-time-prediction.qmd \
+                 analysis/references.bib $(ARTIFACTS)
+	$(QUARTO) render
+
+# Remove all generated outputs, including the website.
 clean:
-	rm -f $(TRAIN) $(TEST) $(REPORT)
-	rm -rf results/figures results/tables
+	rm -f $(TRAIN) $(TEST)
+	rm -f analysis/permit-processing-time-prediction.html
+	rm -f analysis/permit-processing-time-prediction.pdf
+	rm -rf results/figures results/tables docs

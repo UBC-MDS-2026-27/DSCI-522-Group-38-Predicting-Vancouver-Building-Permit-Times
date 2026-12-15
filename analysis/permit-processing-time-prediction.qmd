@@ -11,6 +11,7 @@ format:
     toc: true
     code-fold: true
     embed-resources: true
+  typst: default
 execute:
   echo: false
   warning: false
@@ -71,15 +72,15 @@ duration_summary
 
 ```
 
-![Distribution of building permit processing times in the training data.](../results/figures/duration_histogram.png){#fig-duration-hist}
+![Distribution of building permit processing times in the training data.](../results/figures/duration_histogram.png){#fig-duration-hist fig-alt="Histogram of training-set permit processing times, showing a long right tail of slower permits."}
 
 The mean and median reveal whether unusually long issuance times pull the distribution to the right. These cases are kept in the model rather than being removed solely for being unusual.
 
-![Permit processing times by type of work for training observations. Outlier markers are hidden for clarity.](../results/figures/worktype_boxplot.png){#fig-worktype-box}
+![Permit processing times by type of work for training observations. Outlier markers are hidden for clarity.](../results/figures/worktype_boxplot.png){#fig-worktype-box fig-alt="Boxplots comparing elapsed permit processing times across types of work; outlier markers are hidden."}
 
 Differences among groups suggest that type of work may help explain variability; they should not be interpreted causally.
 
-![Project value versus elapsed processing time for up to 5,000 training permits. Project value is shown as log(1 + project value).](../results/figures/project_value_scatter.png){#fig-value-scatter}
+![Project value versus elapsed processing time for up to 5,000 training permits. Project value is shown as log(1 + project value).](../results/figures/project_value_scatter.png){#fig-value-scatter fig-alt="Scatterplot of log-transformed project value against elapsed permit processing days for sampled training permits."}
 
 ```{python}
 #| label: tbl-project-value-correlation
@@ -126,11 +127,11 @@ test_results.round(3)
 ```
 
 @tbl-test shows that the linear regression model achieved a test-set MAE of `{python} f"{test_mae:.2f}"` days, RMSE of `{python} f"{test_rmse:.2f}"` days, and R² of `{python} f"{test_r2:.3f}"`. Compared with the dummy baseline, MAE decreased by approximately `{python} f"{mae_reduction_pct:.1f}"`% and RMSE by `{python} f"{rmse_reduction_pct:.1f}"`%. These improvements suggest that recorded permit characteristics contain useful predictive information, although substantial uncertainty remains when predicting individual processing times.
-The following residual diagnostics make the limitations of point prediction visible. A residual is *actual days minus predicted days*: positive values indicate underprediction, and negative values indicate overprediction.
+The following residual diagnostics make the limitations of point prediction visible. A residual is **actual days minus predicted days**: positive values indicate underprediction, and negative values indicate overprediction.
 
-![Residuals versus predicted processing times for the held-out test set. The dashed line marks zero error.](../results/figures/residuals.png){#fig-residuals}
+![Residuals versus predicted processing times for the held-out test set. The dashed line marks zero error.](../results/figures/residuals.png){#fig-residuals fig-alt="Scatterplot of residuals against predicted permit processing days on the test set, with a dashed zero-error line."}
 
-![Actual versus predicted elapsed days for held-out test records. The dashed diagonal indicates perfect prediction.](../results/figures/actual_vs_predicted.png){#fig-actual-pred}
+![Actual versus predicted elapsed days for held-out test records. The dashed diagonal indicates perfect prediction.](../results/figures/actual_vs_predicted.png){#fig-actual-pred fig-alt="Scatterplot of actual versus predicted permit processing days on the test set, with a dashed diagonal representing perfect predictions."}
 
 ```{python}
 #| label: tbl-diagnostics

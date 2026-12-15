@@ -15,19 +15,28 @@ In practical terms, the model's predictions were about 71 days away from the obs
 
 ## Report
 
-The published report is available on [our GitHub Pages site](https://ubc-mds-2026-27.github.io/DSCI-522-Group-38-Predicting-Vancouver-Building-Permit-Times/). The source is [`analysis/permit-processing-time-prediction.qmd`](analysis/permit-processing-time-prediction.qmd), and the rendered report is also retained at [`analysis/permit-processing-time-prediction.html`](analysis/permit-processing-time-prediction.html). A self-contained copy is published as [`docs/index.html`](docs/index.html).
+Once deployed, the project website is available through GitHub Pages at:
+
+**[Vancouver Building Permit Processing Times — Project Website](https://ubc-mds-2026-27.github.io/dsci522-team-38/)**
+
+The report is available in both formats:
+
+- [HTML report](https://ubc-mds-2026-27.github.io/dsci522-team-38/analysis/permit-processing-time-prediction.html)
+- [PDF report](https://ubc-mds-2026-27.github.io/dsci522-team-38/analysis/permit-processing-time-prediction.pdf)
+
+The website also includes a homepage based on this README and an About page introducing the team.
 
 ## Usage
 
-We run this project inside a Docker container so that everyone uses the same installed tools and Python package versions. The Docker image is built from the repository's [`Dockerfile`](Dockerfile) and published on [Docker Hub](https://hub.docker.com/r/jiyuanwang/dsci-522-group-38). You do not need to install Python, `uv`, Quarto, or project packages separately on your own computer.
+We run this project inside a Docker container so that everyone uses the same installed tools and Python package versions. The Docker image is defined by the repository's [Dockerfile](https://github.com/UBC-MDS-2026-27/dsci522-team-38/blob/main/Dockerfile) and published on [Docker Hub](https://hub.docker.com/r/jiyuanwang/dsci-522-group-38). You do not need to install Python, `uv`, Quarto, or project packages separately on your computer.
 
 ### Setup
 
 Install and start [Docker Desktop](https://www.docker.com/products/docker-desktop/) (or an equivalent Docker installation) and install Git. Then clone the repository and move to its root directory:
 
 ```bash
-git clone https://github.com/UBC-MDS-2026-27/DSCI-522-Group-38-Predicting-Vancouver-Building-Permit-Times.git
-cd DSCI-522-Group-38-Predicting-Vancouver-Building-Permit-Times
+git clone https://github.com/UBC-MDS-2026-27/dsci522-team-38.git
+cd dsci522-team-38
 ```
 
 All subsequent commands should be run from the repository root in a terminal with Docker available. The commands are intended for macOS, Linux, or Git Bash on Windows.
@@ -40,29 +49,26 @@ The Docker Compose configuration mounts an SSH public key so that contributors c
 ssh-keygen -t ed25519
 ```
 
-Press Enter to accept the default filename and follow the prompts. Check that the public key exists **before** starting the container. If the key is missing, Docker can create a directory at the expected file path, which prevents SSH from working later. If you use a different public-key filename, adjust the key path in `docker-compose.yml` accordingly.
+Press Enter to accept the default filename and follow the prompts. Check that the public key exists **before** starting the container. If the key is missing, Docker can create a directory at the expected file path, which prevents SSH from working later. If you use a different public-key filename, adjust the key path in [`docker-compose.yml`](https://github.com/UBC-MDS-2026-27/dsci522-team-38/blob/main/docker-compose.yml) accordingly.
 
-The container also uses your Git settings.
-Check that Git knows your name:
+The container also uses your Git settings. Check that Git knows your name:
 
-``` bash
+```bash
 git config --global user.name
 ```
 
 If it prints nothing, set your name and email:
 
-``` bash
+```bash
 git config --global user.name "Your Name"
 git config --global user.email "you@example.com"
 ```
 
-If you skip this step and have no Git settings yet,
-Docker makes a *folder* named `~/.gitconfig` instead,
-and Git can't save your settings until you delete that folder.
+If you skip this step and have no Git settings yet, Docker may create a **directory** named `~/.gitconfig` instead, and Git cannot save settings until you correct that path.
 
 ### 2. Download the container image
 
-With Docker running, download the version-pinned image specified in [`docker-compose.yml`](docker-compose.yml):
+With Docker running, download the version-pinned image specified in [`docker-compose.yml`](https://github.com/UBC-MDS-2026-27/dsci522-team-38/blob/main/docker-compose.yml):
 
 ```bash
 docker compose pull
@@ -70,33 +76,49 @@ docker compose pull
 
 This downloads the image for your computer's architecture. The Compose file specifies a `sha-` tag rather than `latest`, so the environment is associated with a particular image build.
 
-### 3. Run the analysis
+### 3. Run the analysis and build the website
 
-A `Makefile` runs the entire analysis with one command inside the container:
+The project's [`Makefile`](https://github.com/UBC-MDS-2026-27/dsci522-team-38/blob/main/Makefile) reproduces the full pipeline with one command inside the container:
 
 ```bash
 docker compose run --rm analysis-env make all
 ```
 
-This downloads the Vancouver building permits dataset if it is not already available (so you need an internet connection for the initial download), validates and prepares the data, splits it into training and test sets, performs exploratory data analysis, generates figures, fits and evaluates the regression model, and renders the Quarto report to `analysis/permit-processing-time-prediction.html`. The project folder is mounted into the container, so the HTML file also appears in your local repository. Open it in a web browser to view the report.
+This command downloads the Vancouver building permits dataset if it is not already available (an internet connection is needed for the initial download), validates and prepares the data, creates the training and test sets, performs exploratory data analysis, generates figures and tables, and fits and evaluates the regression model.
 
-Finally, it publishes the report by copying the file to `docs/`, which GitHub Pages serves.
+It then renders the **complete Quarto website** into `docs/`, including the homepage, About page, and the report in both HTML and PDF formats:
+
+```text
+docs/
+├── index.html
+├── about.html
+├── .nojekyll
+└── analysis/
+    ├── permit-processing-time-prediction.html
+    └── permit-processing-time-prediction.pdf
+```
+
+The project folder is mounted into the container, so the generated files also appear in your local repository. Open `docs/index.html` in a web browser to inspect the website. GitHub Pages serves the committed `docs/` directory from the `main` branch.
 
 Because of `--rm`, the container is automatically removed when the command finishes, so there is nothing to stop afterwards.
 
-Make only reruns the steps whose input data or scripts have changed. If you run `make all` again without changing anything, it reports that there is nothing to be done. For example, if you edit `scripts/exploratory_analysis.py`, Make reruns the affected figure-generation step, then renders and publishes the updated report.
+Make uses file dependencies to rerun only the steps affected by changes. For example, modifying `scripts/exploratory_analysis.py` triggers regeneration of the relevant figures and tables followed by a website rebuild. Changing the README or Quarto source also triggers website rendering.
 
 ### 4. Start again from scratch
 
-To delete the generated data, results, figures, and rendered reports, run:
+To remove the generated training and test datasets, analysis figures and tables, and the complete published website directory, run:
 
 ```bash
 docker compose run --rm analysis-env make clean
 ```
 
-Then, run `make all` again to execute the entire analysis from scratch.
+Then rebuild everything:
 
-`make clean` keeps the published report in `docs/`, which the next `make all` replaces.
+```bash
+docker compose run --rm analysis-env make all
+```
+
+**`make clean` removes `docs/`**, which the next `make all` regenerates. It does not remove the existing raw data snapshot in `data/raw/raw_data.csv`.
 
 ### 5. Run the tests
 
@@ -112,18 +134,13 @@ Each test file in `tests/` contains tests for the corresponding functions in `sr
 
 ## Contributing
 
-If you want to change the analysis, add dependencies, work in Positron over SSH, or update the GitHub Pages report, follow [`CONTRIBUTING.md`](CONTRIBUTING.md). That guide explains the development workflow; this README covers running the analysis.
+If you want to change the analysis, add dependencies, work in Positron over SSH, or update the project website, follow [CONTRIBUTING.md](https://github.com/UBC-MDS-2026-27/dsci522-team-38/blob/main/CONTRIBUTING.md). That guide explains the development workflow; this README covers running the analysis and building the website.
 
 ## Dependencies and project layout
 
-The image installs Python packages from [`pyproject.toml`](pyproject.toml) with exact versions recorded in [`uv.lock`](uv.lock), alongside the project Python version in [`.python-version`](.python-version). [`Dockerfile`](Dockerfile) defines the image and [`docker-compose.yml`](docker-compose.yml) identifies the published image and mounts the working directory.
+The image installs Python packages from [`pyproject.toml`](https://github.com/UBC-MDS-2026-27/dsci522-team-38/blob/main/pyproject.toml), with exact versions recorded in [`uv.lock`](https://github.com/UBC-MDS-2026-27/dsci522-team-38/blob/main/uv.lock), alongside the project Python version in [`.python-version`](https://github.com/UBC-MDS-2026-27/dsci522-team-38/blob/main/.python-version). The [Dockerfile](https://github.com/UBC-MDS-2026-27/dsci522-team-38/blob/main/Dockerfile) defines the image and [`docker-compose.yml`](https://github.com/UBC-MDS-2026-27/dsci522-team-38/blob/main/docker-compose.yml) identifies the published image and mounts the working directory.
 
-The raw dataset snapshot is stored at `data/raw/raw_data.csv`.
-The cleaning script writes `data/processed/permits_train.csv` and
-`data/processed/permits_test.csv`. The analysis scripts save figures
-in `results/figures/` and tables in `results/tables/`. The report source
-and rendered HTML are in `analysis/`. The published website uses
-`docs/index.html`.
+The raw dataset snapshot is stored at `data/raw/raw_data.csv`. The cleaning script writes `data/processed/permits_train.csv` and `data/processed/permits_test.csv`. The analysis scripts save figures in `results/figures/` and tables in `results/tables/`. The report source is `analysis/permit-processing-time-prediction.qmd`; the generated report is published in HTML and PDF inside `docs/analysis/`. The Quarto project configuration, `_quarto.yml`, defines the website pages, navigation bar, and output directory.
 
 ## Limitations
 
@@ -135,5 +152,4 @@ The team used OpenAI's ChatGPT to support analysis design, Python and Quarto tro
 
 ## Licenses
 
-The source code is licensed under the MIT License. The original analysis report and its visualizations are licensed under the Creative Commons
-Attribution-NonCommercial-NoDerivatives 4.0 International License (CC BY-NC-ND 4.0). See [`LICENSE.md`](LICENSE.md) for details. The City of Vancouver dataset is distributed under the [Open Government Licence – Vancouver](https://opendata.vancouver.ca/pages/licence/).
+The source code is licensed under the MIT License. The original analysis report and its visualizations are licensed under the Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International License (CC BY-NC-ND 4.0). See [LICENSE.md](https://github.com/UBC-MDS-2026-27/dsci522-team-38/blob/main/LICENSE.md) for details. The City of Vancouver dataset is distributed under the [Open Government Licence – Vancouver](https://opendata.vancouver.ca/pages/licence/).
